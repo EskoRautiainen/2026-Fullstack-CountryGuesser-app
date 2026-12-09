@@ -48,7 +48,7 @@ Then open http://localhost:3000.
 ## How to play
 
 1. On the home page, choose a **region** (Europe, Africa or Asia), a **difficulty** and a **game mode**, then press **Start**.
-2. Click the country you are asked to find. You have three guesses per country.
+2. Click the country you are asked to find. You have three guesses per country. Drag the map with the left or middle mouse button, and zoom with the mouse wheel or the **+** / **−** buttons.
 3. After the last round, enter your name and press **Save score** to put your result on the **Scores** page. An empty name saves as "Anonymous". A game you leave without saving is not recorded.
 
 | Setting | Options |

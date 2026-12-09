@@ -13,6 +13,12 @@ const MIN_ZOOM = 1;
 const MAX_ZOOM = 12; // Close enough to click small countries such as Malta or Luxembourg
 const ZOOM_STEP = 1.5;
 
+// Pan with the left or middle mouse button. Wheel events report button 0 and touch events have no button.
+const isPanZoomEvent = (e) => !e.ctrlKey && (!e.button || e.button === 1);
+
+// A middle click would otherwise start the browser's autoscroll
+const preventAutoscroll = (e) => { if (e.button === 1) e.preventDefault(); };
+
 const COLORS = {
   country: "#FFFFFF",
   hover: "#FFD700",
@@ -214,7 +220,8 @@ function Game({ gameConfig }) {
         mode={gameConfig.mode}
       />
 
-      <div className="map">
+      {/* Capture phase: d3-zoom stops the mousedown from bubbling up to React */}
+      <div className="map" onMouseDownCapture={preventAutoscroll}>
         {/* "slice" fills the whole box with the map. With the default "meet", the margins beside it ignored the mouse. */}
         <ComposableMap projectionConfig={{ scale: 150 }} preserveAspectRatio="xMidYMid slice"
           style={{ width: "100%", height: "100%" }}>
@@ -223,6 +230,7 @@ function Game({ gameConfig }) {
             zoom={position.zoom}
             minZoom={MIN_ZOOM} // Same limits for the mouse wheel / pinch as for the buttons
             maxZoom={MAX_ZOOM}
+            filterZoomEvent={isPanZoomEvent}
             onMoveEnd={setPosition}
           >
             <Geographies geography={geoData}>
