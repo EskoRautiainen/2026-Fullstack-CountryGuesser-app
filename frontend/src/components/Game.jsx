@@ -52,7 +52,7 @@ function Game({ gameConfig }) {
   const [currentIndex, setCurrentIndex] = useState(0);                          // current round
   const [attempt, setAttempt] = useState(MAX_GUESSES);                          // guesses left this round
   const [score, setScore] = useState(0);                                        // number of correct guesses
-  const [points, setPoints] = useState(0);                                      // round points, final score at the end
+  const [points, setPoints] = useState(0);                                      // round points; see shownPoints
   const [time, setTime] = useState(0);                                          // seconds played
   const [gameOver, setGameOver] = useState(false);
   const [lastGuess, setLastGuess] = useState(null);                             // { id, country, isCorrect, guessesLeft }
@@ -60,9 +60,13 @@ function Game({ gameConfig }) {
   const [position, setPosition] = useState(REGION_VIEW[gameConfig.region]);    // map centre and zoom
   const [playerName, setPlayerName] = useState("");                             // name typed on the game-over card
   const [saveState, setSaveState] = useState("idle");                           // idle | saving | saved | error
+  const [loadFailed, setLoadFailed] = useState(false);                          // the map or the countries did not load
 
   const currentTarget = targetCountries[currentIndex];
   const isLoaded = geoData !== null && targetCountries.length > 0;
+
+  // The timer stops when the game ends, so the final score, the time shown and the time saved all use the same seconds
+  const shownPoints = gameOver ? finalScore(points, time) : points;
 
 // --------------------------------------------------------------------------------------------------------------------
 //        LOAD DATA AND SELECT TARGET COUNTRIES
@@ -72,7 +76,10 @@ function Game({ gameConfig }) {
     let ignore = false;
     loadGeoData()
       .then(data => { if (!ignore) setGeoData(data); })
-      .catch(err => console.error("Failed to load GeoJSON:", err));
+      .catch(err => {
+        console.error("Failed to load GeoJSON:", err);
+        if (!ignore) setLoadFailed(true);
+      });
     return () => { ignore = true; };
   }, []);
 
@@ -92,6 +99,7 @@ function Game({ gameConfig }) {
         setTargetCountries(shuffle(countries).slice(0, ROUNDS[gameConfig.difficulty] ?? ROUNDS.easy));
       } catch (err) {
         console.error("Failed to load countries:", err);
+        if (!ignore) setLoadFailed(true);
       }
     }
     fetchCountries();
@@ -126,15 +134,14 @@ function Game({ gameConfig }) {
 // --------------------------------------------------------------------------------------------------------------------
   // newPoints: the round points total including the round that just ended
   function nextRound(newPoints) {
+    setPoints(newPoints);
     if (currentIndex + 1 < targetCountries.length) {
-      setPoints(newPoints);
       setCurrentIndex(currentIndex + 1);
       setAttempt(MAX_GUESSES);
       return;
     }
 
     // Last round: the player saves the result from the game-over card
-    setPoints(finalScore(newPoints, time));
     setGameOver(true);
   }
 
@@ -178,7 +185,7 @@ function Game({ gameConfig }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          points,
+          points: shownPoints,
           mode: gameConfig.mode,
           region: gameConfig.region,
           difficulty: gameConfig.difficulty,
@@ -207,7 +214,7 @@ function Game({ gameConfig }) {
   return (
     <div className="game">
       <GameHud
-        points={points}
+        points={shownPoints}
         time={time}
         score={score}
         targetCountries={targetCountries}
@@ -244,7 +251,6 @@ function Game({ gameConfig }) {
                       style={{
                         default: { fill: fill ?? COLORS.country, outline: "none" },
                         hover: { fill: fill ?? COLORS.hover, outline: "none" },
-                        pressed: { fill: COLORS.wrong, outline: "none" },
                       }}
                     />
                   );
@@ -254,7 +260,11 @@ function Game({ gameConfig }) {
           </ZoomableGroup>
         </ComposableMap>
 
-        {!geoData && <p className="map-status">Loading the map…</p>}
+        {loadFailed ? (
+          <p className="map-status" role="alert">
+            The game could not be loaded. Check that the server is running, then reload the page.
+          </p>
+        ) : !geoData && <p className="map-status">Loading the map…</p>}
 
         <ZoomControls onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} />
 
@@ -262,7 +272,7 @@ function Game({ gameConfig }) {
           <div className="game-over" role="dialog" aria-labelledby="game-over-title">
             <div className="game-over-card">
               <p id="game-over-title" className="hud-label">Game over</p>
-              <p className="final-points">{points} <small>pts</small></p>
+              <p className="final-points">{shownPoints} <small>pts</small></p>
               <p className="final-detail">{score} of {targetCountries.length} correct in {time} seconds</p>
 
               {saveState === "saved" ? (

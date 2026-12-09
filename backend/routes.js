@@ -67,6 +67,17 @@ function registerRoutes(app, db) {
       sendServerError(res, err);
     }
   });
+
+  // Errors raised before a route runs, such as a request body that is not valid JSON or is too large, get a JSON
+  // reply like every other API error instead of Express's HTML error page. Express needs all four parameters.
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    if (err.status >= 400 && err.status < 500) {
+      const error = err.type === "entity.parse.failed" ? "request body must be valid JSON" : err.message;
+      return res.status(err.status).json({ error });
+    }
+    sendServerError(res, err);
+  });
 }
 
 module.exports = { registerRoutes };

@@ -1,7 +1,8 @@
-node_modules
+# Patterns without **/ only match at the top of the project, so backend/database.db was copied into the image
+**/node_modules
 .git
 .vite-cache
-*.db
-*.sqlite
-.env
-.DS_Store
+**/*.db
+**/*.sqlite
+**/.env
+**/.DS_Store
