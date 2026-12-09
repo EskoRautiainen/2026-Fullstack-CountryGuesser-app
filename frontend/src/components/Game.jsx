@@ -52,7 +52,7 @@ function Game({ gameConfig }) {
   const [currentIndex, setCurrentIndex] = useState(0);                          // current round
   const [attempt, setAttempt] = useState(MAX_GUESSES);                          // guesses left this round
   const [score, setScore] = useState(0);                                        // number of correct guesses
-  const [points, setPoints] = useState(0);                                      // round points, final score at the end
+  const [points, setPoints] = useState(0);                                      // round points; see shownPoints
   const [time, setTime] = useState(0);                                          // seconds played
   const [gameOver, setGameOver] = useState(false);
   const [lastGuess, setLastGuess] = useState(null);                             // { id, country, isCorrect, guessesLeft }
@@ -63,6 +63,9 @@ function Game({ gameConfig }) {
 
   const currentTarget = targetCountries[currentIndex];
   const isLoaded = geoData !== null && targetCountries.length > 0;
+
+  // The timer stops when the game ends, so the final score, the time shown and the time saved all use the same seconds
+  const shownPoints = gameOver ? finalScore(points, time) : points;
 
 // --------------------------------------------------------------------------------------------------------------------
 //        LOAD DATA AND SELECT TARGET COUNTRIES
@@ -126,15 +129,14 @@ function Game({ gameConfig }) {
 // --------------------------------------------------------------------------------------------------------------------
   // newPoints: the round points total including the round that just ended
   function nextRound(newPoints) {
+    setPoints(newPoints);
     if (currentIndex + 1 < targetCountries.length) {
-      setPoints(newPoints);
       setCurrentIndex(currentIndex + 1);
       setAttempt(MAX_GUESSES);
       return;
     }
 
     // Last round: the player saves the result from the game-over card
-    setPoints(finalScore(newPoints, time));
     setGameOver(true);
   }
 
@@ -178,7 +180,7 @@ function Game({ gameConfig }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          points,
+          points: shownPoints,
           mode: gameConfig.mode,
           region: gameConfig.region,
           difficulty: gameConfig.difficulty,
@@ -207,7 +209,7 @@ function Game({ gameConfig }) {
   return (
     <div className="game">
       <GameHud
-        points={points}
+        points={shownPoints}
         time={time}
         score={score}
         targetCountries={targetCountries}
@@ -262,7 +264,7 @@ function Game({ gameConfig }) {
           <div className="game-over" role="dialog" aria-labelledby="game-over-title">
             <div className="game-over-card">
               <p id="game-over-title" className="hud-label">Game over</p>
-              <p className="final-points">{points} <small>pts</small></p>
+              <p className="final-points">{shownPoints} <small>pts</small></p>
               <p className="final-detail">{score} of {targetCountries.length} correct in {time} seconds</p>
 
               {saveState === "saved" ? (
