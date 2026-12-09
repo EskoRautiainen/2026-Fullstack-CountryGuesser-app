@@ -5,6 +5,16 @@
   position: relative;
   height: 100%;
   overflow: hidden;
+
+  /* HUD sizes follow the smaller side of the screen (vmin), so phones, small windows and short screens all get
+     smaller panels and more map. Each value runs from a phone minimum to the desktop size. */
+  --hud-inset: clamp(8px, 2vmin, 16px);
+  --hud-gap: clamp(8px, 2vmin, 16px);
+  --hud-pad: clamp(6px, 1.6vmin, 12px);
+  --flag-width: clamp(42px, 11vmin, 96px);
+  --name-size: clamp(1.15rem, 4.2vmin, 2rem);
+  --stat-size: clamp(1rem, 3.3vmin, 1.6rem);
+  --label-size: clamp(0.7rem, 1.8vmin, 0.9rem);
 }
 
 .map {
@@ -46,8 +56,8 @@
 
 .zoom-controls {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
+  right: var(--hud-inset);
+  bottom: var(--hud-inset);
   display: flex;
   flex-direction: column;
   border-radius: 10px;
@@ -82,13 +92,13 @@
 .hud {
   position: absolute;
   z-index: 1;
-  top: 16px;
-  left: 16px;
-  right: 16px;
+  top: var(--hud-inset);
+  left: var(--hud-inset);
+  right: var(--hud-inset);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: calc(var(--hud-gap) * 0.75);
   pointer-events: none;
 }
 
@@ -100,11 +110,10 @@
 .hud-target {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--hud-gap);
   max-width: 440px; /* Long names such as "Democratic Republic of the Congo" wrap */
   box-sizing: border-box;
-  min-height: 64px;
-  padding: 12px 20px 12px 12px;
+  padding: var(--hud-pad) calc(var(--hud-pad) * 1.7) var(--hud-pad) var(--hud-pad);
 }
 
 /* The flag is the clue, so it is the largest thing on screen after the map */
@@ -117,26 +126,27 @@
 }
 
 .flag-large {
-  width: 96px;
-  height: 64px;
+  width: var(--flag-width);
+  height: auto;
+  aspect-ratio: 3 / 2;
 }
 
 .target-text {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: calc(var(--hud-gap) * 0.25);
 }
 
 .hud-label {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--label-size);
   font-weight: 500;
 }
 
 .target-name {
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: var(--name-size);
   font-weight: 700;
   line-height: 1;
 }
@@ -162,15 +172,15 @@
 
 .hud-stats {
   display: flex;
-  padding: 10px 4px;
+  padding: var(--hud-pad) 4px;
 }
 
 .hud-stats span {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 64px;
-  padding: 0 12px;
+  min-width: calc(var(--stat-size) * 2.5);
+  padding: 0 calc(var(--hud-pad) * 1.2);
 }
 
 .hud-stats span + span {
@@ -179,7 +189,7 @@
 
 .hud-stats b {
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: var(--stat-size);
   font-weight: 600;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -187,7 +197,7 @@
 
 .hud-stats small {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--label-size);
   font-weight: 500;
 }
 
@@ -199,7 +209,7 @@
   position: absolute;
   z-index: 1;
   left: 50%;
-  bottom: 24px;
+  bottom: calc(var(--hud-inset) * 1.5);
   translate: -50% 0;
   width: max-content;
   max-width: min(440px, calc(100% - 140px)); /* Keeps clear of the zoom buttons */
@@ -262,30 +272,12 @@
 /* Phones: the target spans the top, the stats sit in one row under it */
 @media (max-width: 640px) {
   .hud {
-    top: 8px;
-    left: 8px;
-    right: 8px;
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
   }
 
   .hud-target {
-    min-height: 0;
-    padding: 8px 12px 8px 8px;
-  }
-
-  .flag-large {
-    width: 72px;
-    height: 48px;
-  }
-
-  .target-name {
-    font-size: 1.6rem;
-  }
-
-  .hud-stats {
-    padding: 6px 0;
+    max-width: none;
   }
 
   .hud-stats span {
@@ -294,22 +286,18 @@
     padding: 0 4px;
   }
 
-  .hud-stats b {
-    font-size: 1.3rem;
-  }
-
   .guess-toast {
-    left: 8px;
-    right: 60px;
-    bottom: 8px;
+    left: var(--hud-inset);
+    right: calc(var(--hud-inset) + 48px); /* Beside the zoom buttons */
+    bottom: var(--hud-inset);
     translate: none;
     width: auto;
     max-width: none;
   }
 
-  .zoom-controls {
-    right: 8px;
-    bottom: 8px;
+  .zoom-controls button {
+    width: 36px;
+    height: 36px;
   }
 }
 
