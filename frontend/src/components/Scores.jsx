@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Paper, Typography } from "@mui/material";
 
+const MODES = [["nameflag", "Name and flag"], ["flag", "Flag only"]];
 
 // --------------------------------------------------------------------------------------------------------------------}
 //        ONE LEADERBOARD (games of one mode, best first)
@@ -8,54 +8,49 @@ import { Paper, Typography } from "@mui/material";
 
 function Board({ title, games }) {
     return (
-        <Paper variant="outlined" className="board">
-            <Typography variant="subtitle1" component="h2" fontWeight={700} sx={{ px: 2, py: 1.5 }}>
-                {title}
-            </Typography>
+        <section className="board">
+            <h2>{title}</h2>
             {games.length === 0 ? (
-                <Typography color="text.secondary" sx={{ px: 2, pb: 2 }}>No games yet.</Typography>
+                <p className="board-empty">No games yet. Finish a game with these clues to take first place.</p>
             ) : (
                 <ol className="board-list">
                     {games.map((g, i) => (
-                        <li key={g.gameId}>
-                            <span className={`rank ${i < 3 ? "top" : ""}`}>{i + 1}</span>
+                        <li key={g.gameId} className={i < 3 ? "podium" : ""}>
+                            <span className="rank">{i + 1}</span>
                             <span className="player">
                                 {g.username}
-                                <small>{g.region} · {g.difficulty}</small>
+                                <small>{g.region}, {g.difficulty}, {g.time} s</small>
                             </span>
-                            <b>{g.points}</b>
+                            <b className="points">{g.points}</b>
                         </li>
                     ))}
                 </ol>
             )}
-        </Paper>
+        </section>
     );
 }
 
 // --------------------------------------------------------------------------------------------------------------------}
-//        FETCH SCORES
+//        SCORES PAGE
 //  -------------------------------------------------------------------------------------------------------------------}
 
 function Scores() {
-    const [scores, setScores] = useState([]);
+    const [scores, setScores] = useState(null); // null until loaded
+    const [failed, setFailed] = useState(false);
 
     useEffect(() => {
         async function fetchScores() {
             try {
                 const res = await fetch("/api/gamedata");
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
-                setScores(data);
+                setScores(await res.json());
             } catch (err) {
                 console.error("Failed to load scores:", err);
+                setFailed(true);
             }
         }
         fetchScores();
     }, []);
-
-// --------------------------------------------------------------------------------------------------------------------}
-//        FILTER SCORES
-//  -------------------------------------------------------------------------------------------------------------------}
 
     const byMode = (mode) => scores
         .filter(g => g.mode === mode)
@@ -63,13 +58,16 @@ function Scores() {
 
     return (
         <div className="scores">
-            <Typography variant="h5" component="h1" fontWeight={700} sx={{ mb: 2 }}>
-                Scores
-            </Typography>
-            <div className="boards">
-                <Board title="Name + flag" games={byMode("nameflag")} />
-                <Board title="Flag only" games={byMode("flag")} />
-            </div>
+            <h1>Scores</h1>
+            {failed ? (
+                <p className="scores-status" role="alert">Scores could not be loaded. Check that the server is running, then reload the page.</p>
+            ) : scores === null ? (
+                <p className="scores-status">Loading scores…</p>
+            ) : (
+                <div className="boards">
+                    {MODES.map(([mode, title]) => <Board key={mode} title={title} games={byMode(mode)} />)}
+                </div>
+            )}
         </div>
     );
 }

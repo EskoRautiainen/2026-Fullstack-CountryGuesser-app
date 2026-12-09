@@ -96,18 +96,42 @@ body,
   overflow-y: auto;
 }
 
-/* Scores: two boards side by side, stacked on phones */
+/* --------------------------------------------------------------------------------------------------------------------
+        SCORES: one leaderboard per kind of clue, side by side, stacked on phones
+   -------------------------------------------------------------------------------------------------------------------- */
 .scores {
-  max-width: 880px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 32px 24px;
+}
+
+.scores h1 {
+  margin: 0 0 24px;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.scores-status,
+.board-empty {
+  margin: 0;
+  color: var(--muted);
 }
 
 .boards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px;
+  gap: 24px 40px;
   align-items: start;
+}
+
+.board h2 {
+  margin: 0 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent);
+  font-size: 1.1rem;
+  font-weight: 600;
 }
 
 .board-list {
@@ -119,21 +143,28 @@ body,
 .board-list li {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
-  border-top: 1px solid var(--line);
-  font-variant-numeric: tabular-nums;
+  gap: 14px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--line);
 }
 
 .board-list .rank {
-  width: 24px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
   font-weight: 600;
-  text-align: right;
 }
 
-.board-list .rank.top {
-  color: var(--accent);
+/* The top three get a filled marker, like pins on the chart */
+.board-list .podium .rank {
+  background: var(--accent);
+  color: var(--sea);
 }
 
 .board-list .player {
@@ -141,12 +172,26 @@ body,
   min-width: 0;
   display: flex;
   flex-direction: column;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
 .board-list small {
   color: var(--muted);
-  text-transform: capitalize;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+/* "europe, easy, 98 s" reads as "Europe, easy, 98 s" */
+.board-list small::first-letter {
+  text-transform: uppercase;
+}
+
+.board-list .points {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 /* --------------------------------------------------------------------------------------------------------------------
