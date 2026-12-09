@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      // Allow cross-origin requests
+      // Forward API requests to the backend, so the dev server and the API share one origin
       "/api": "http://localhost:3000",
     },
   },
