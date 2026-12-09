@@ -95,7 +95,7 @@ For example, 1,740 round points in 100 seconds gives 1740 × 5 / 3 = 2,900 point
 
 ### Scoreboard
 
-Results are grouped by game mode and sorted from highest to lowest. Each entry shows the points, player name, region and difficulty.
+Pick a region and a difficulty to see their leaderboards, one for each kind of clue, sorted from highest to lowest. Scores from different regions and difficulties are never ranked together: a 25-country game earns far more points than a 10-country one, and Europe is easier for most players than Africa or Asia. Each entry shows the points, player name and time. The page opens on the settings of the last game played.
 
 <img width="660" height="138" alt="image" src="https://github.com/user-attachments/assets/dab8cd04-38dc-4761-a191-8483679fa56e" />
 

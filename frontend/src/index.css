@@ -97,7 +97,7 @@ body,
 }
 
 /* --------------------------------------------------------------------------------------------------------------------
-        SCORES: one leaderboard per kind of clue, side by side, stacked on phones
+        SCORES: filters for region and difficulty, then one leaderboard per kind of clue
    -------------------------------------------------------------------------------------------------------------------- */
 .scores {
   max-width: 920px;
@@ -106,11 +106,24 @@ body,
 }
 
 .scores h1 {
-  margin: 0 0 24px;
+  margin: 0 0 20px;
   font-family: var(--font-display);
   font-size: 3rem;
   font-weight: 700;
   line-height: 1;
+}
+
+.scores-filters {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 16px 40px;
+  margin-bottom: 32px;
+}
+
+@media (max-width: 640px) {
+  .scores-filters {
+    grid-template-columns: 1fr;
+  }
 }
 
 .scores-status,
@@ -180,11 +193,6 @@ body,
   color: var(--muted);
   font-size: 0.85rem;
   font-weight: 400;
-}
-
-/* "europe, easy, 98 s" reads as "Europe, easy, 98 s" */
-.board-list small::first-letter {
-  text-transform: uppercase;
 }
 
 .board-list .points {

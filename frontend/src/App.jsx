@@ -29,7 +29,7 @@ const [gameConfig, setGameConfig] = useState(DEFAULT_SETTINGS);
             <Routes>
               <Route path="/" element={<Home setGameConfig={setGameConfig}/>} />
               <Route path="/play" element={<Game gameConfig={gameConfig}/>} />
-              <Route path="/scores" element={<Scores />} />
+              <Route path="/scores" element={<Scores gameConfig={gameConfig}/>} />
             </Routes>
           </main>
         </div>
