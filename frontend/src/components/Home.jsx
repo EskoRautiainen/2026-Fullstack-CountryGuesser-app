@@ -37,7 +37,7 @@ function Home({ setGameConfig }) {
             onChange={value => setSettings(s => ({ ...s, [setting]: value }))} />
         ))}
 
-        <Button type="submit" variant="contained" size="large" fullWidth autoFocus>
+        <Button type="submit" variant="contained" size="large" fullWidth>
           Start game
         </Button>
       </form>
