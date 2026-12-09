@@ -194,7 +194,7 @@ Request body:
 Responses:
 
 - `201 Created` with `{ "gameId": 1 }`
-- `400 Bad Request` with `{ "error": "..." }` if a field is invalid
+- `400 Bad Request` with `{ "error": "..." }` if a field is invalid or the body is not valid JSON
 
 All queries use prepared statements to prevent SQL injection.
 
