@@ -4,10 +4,11 @@ A geography game for learning countries and flags. Players find countries on an 
 
 The project is an npm workspaces monorepo with a **React** frontend and a **Node.js / Express** REST API.
 
-<img width="959" height="446" alt="image" src="https://github.com/user-attachments/assets/4b82be6e-3d55-41fd-b637-720b3b79f6fc" />
+<img width="959" height="444" alt="image" src="https://github.com/user-attachments/assets/85ab921b-6e2c-4a52-ac41-713f3339ae01" />
 
 
-**Screencast:** https://www.youtube.com/watch?v=skXeN75Vd5g
+
+**Screencast:** https://www.youtube.com/watch?v=UYaDmPBrUGk
 
 ## Getting started
 
@@ -92,14 +93,16 @@ For example, 1,740 round points in 100 seconds gives 1740 × 5 / 3 = 2,900 point
 
 ### Home page
 
-<img width="312" height="323" alt="image" src="https://github.com/user-attachments/assets/42bf4d6e-bcc1-46c5-a071-d0ecde64a8ba" />
+<img width="950" height="442" alt="image" src="https://github.com/user-attachments/assets/756401d3-a925-4691-a957-a98e005a7ba4" />
+
 
 
 ### Scoreboard
 
 Pick a region and a length to see their leaderboards, one for each kind of clue, sorted from highest to lowest. Scores from different regions and lengths are never ranked together: a 25-country game earns far more points than a 10-country one, and Europe is easier for most players than Africa or Asia. Each entry shows the points, player name and time. The page opens on the settings of the last game played.
 
-<img width="660" height="138" alt="image" src="https://github.com/user-attachments/assets/dab8cd04-38dc-4761-a191-8483679fa56e" />
+<img width="695" height="296" alt="image" src="https://github.com/user-attachments/assets/5bcf4e1b-4941-4329-a812-8898dfc1385c" />
+
 
 
 ## Tech stack
