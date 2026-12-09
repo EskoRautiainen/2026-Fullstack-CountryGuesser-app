@@ -94,19 +94,6 @@ body,
   overflow-y: auto;
 }
 
-/* Home: one card, centred */
-.home {
-  min-height: 100%;
-  display: grid;
-  place-items: center;
-  padding: 24px 16px;
-}
-
-.home-card {
-  width: min(400px, 100%);
-  padding: 28px;
-}
-
 /* Scores: two boards side by side, stacked on phones */
 .scores {
   max-width: 880px;
@@ -160,9 +147,120 @@ body,
   text-transform: capitalize;
 }
 
+/* --------------------------------------------------------------------------------------------------------------------
+        HOME: the setup form beside a globe that shows the chosen region
+   -------------------------------------------------------------------------------------------------------------------- */
+.home {
+  min-height: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 620px);
+  align-items: center;
+  justify-content: center;
+  gap: 24px 64px;
+  padding: 32px 24px;
+}
+
+.home-setup h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.home-intro {
+  margin: 12px 0 28px;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
 .home-setting {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 16px;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.home-setting > span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.home-setting small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.home-setting .MuiToggleButton-root {
+  flex-direction: column;
+  line-height: 1.25;
+  padding: 8px;
+}
+
+.home-setup .MuiButton-root {
+  margin-top: 10px;
+  padding: 12px;
+  font-size: 1.1rem;
+}
+
+.globe {
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 120px);
+}
+
+.globe-sea {
+  fill: var(--panel);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.globe-grid {
+  stroke: var(--line);
+  stroke-width: 0.75;
+}
+
+.globe-land {
+  fill: #4D6680;
+  stroke: var(--panel);
+  stroke-width: 0.5;
+  pointer-events: none;
+}
+
+.globe-land.in-region {
+  fill: var(--land);
+}
+
+/* Phones and narrow windows: a smaller globe above the form */
+@media (max-width: 900px) {
+  .home {
+    grid-template-columns: minmax(0, 420px);
+    align-content: start;
+    gap: 16px;
+    padding-top: 12px;
+  }
+
+  .globe {
+    order: -1;
+    justify-self: center;
+    width: min(200px, 55vw);
+  }
+
+  .home-setup h1 {
+    font-size: 2.75rem;
+  }
+
+  .home-intro {
+    margin: 8px 0 20px;
+    font-size: 1rem;
+  }
+
+  .home-setting {
+    margin-bottom: 14px;
+  }
 }

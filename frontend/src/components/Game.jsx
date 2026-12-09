@@ -6,6 +6,7 @@ import TextField from "@mui/material/TextField";
 import { GameHud } from "./GameHud";
 import ZoomControls from "./ZoomControls";
 import playSound from "../playSound";
+import { loadGeoData } from "../geoData";
 import { ROUNDS, MAX_GUESSES, REVEAL_MS, roundPoints, finalScore, shuffle } from "../game";
 import "./Game.css";
 
@@ -26,21 +27,6 @@ const COLORS = {
   wrong: "#FF0000",
   reveal: "#0000FF",
 };
-
-// GeoJSON.json is ~15 MB, so fetch and parse it once and reuse it on later visits to /play.
-let geoDataPromise = null;
-function loadGeoData() {
-  geoDataPromise ??= fetch("/GeoJSON.json")
-    .then(res => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    })
-    .catch(err => {
-      geoDataPromise = null; // Allow a retry on the next visit
-      throw err;
-    });
-  return geoDataPromise;
-}
 
 const flagUrl = (code) => `/flags/${code}.png`;
 
