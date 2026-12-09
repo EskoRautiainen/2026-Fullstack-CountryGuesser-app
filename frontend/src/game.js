@@ -4,6 +4,13 @@
 
 export const DEFAULT_SETTINGS = { region: "europe", difficulty: "easy", mode: "nameflag" };
 
+// Where the map starts for each region: centre [longitude, latitude] and zoom
+export const REGION_VIEW = {
+  europe: { coordinates: [15, 52], zoom: 3 },
+  africa: { coordinates: [18, -2], zoom: 1.6 },
+  asia: { coordinates: [88, 30], zoom: 1.8 },
+};
+
 export const ROUNDS = { easy: 10, hard: 25 }; // Countries per game
 export const MAX_GUESSES = 3;                  // Guesses per country
 export const REVEAL_MS = 2500;                 // How long the answer is shown after the last wrong guess

@@ -7,7 +7,7 @@ import { GameHud } from "./GameHud";
 import ZoomControls from "./ZoomControls";
 import playSound from "../playSound";
 import { loadGeoData } from "../geoData";
-import { ROUNDS, MAX_GUESSES, REVEAL_MS, roundPoints, finalScore, shuffle } from "../game";
+import { REGION_VIEW, ROUNDS, MAX_GUESSES, REVEAL_MS, roundPoints, finalScore, shuffle } from "../game";
 import "./Game.css";
 
 const MIN_ZOOM = 1;
@@ -57,7 +57,7 @@ function Game({ gameConfig }) {
   const [gameOver, setGameOver] = useState(false);
   const [lastGuess, setLastGuess] = useState(null);                             // { id, country, isCorrect }
   const [revealAnswer, setRevealAnswer] = useState(null);                       // code of the country shown after the last wrong guess
-  const [position, setPosition] = useState({ coordinates: [30, 30], zoom: 3 }); // map centre and zoom
+  const [position, setPosition] = useState(REGION_VIEW[gameConfig.region]);    // map centre and zoom
   const [playerName, setPlayerName] = useState("");                             // name typed on the game-over card
   const [saveState, setSaveState] = useState("idle");                           // idle | saving | saved | error
 

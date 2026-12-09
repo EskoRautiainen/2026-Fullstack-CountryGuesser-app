@@ -4,19 +4,14 @@
 import { useDeferredValue, useEffect, useState } from "react";
 import { ComposableMap, Geographies, Geography, Graticule, Sphere } from "react-simple-maps";
 import { loadGeoData } from "../geoData";
-
-// Globe rotation [-longitude, -latitude] that puts each region in front
-const ROTATION = {
-  europe: [-15, -48, 0],
-  africa: [-18, -2, 0],
-  asia: [-88, -30, 0],
-};
+import { REGION_VIEW } from "../game";
 
 const SIZE = 600;
 
 function Globe({ region: selectedRegion }) {
   // Redrawing the detailed map takes a moment, so the setup buttons update first and the globe follows
   const region = useDeferredValue(selectedRegion);
+  const [longitude, latitude] = REGION_VIEW[region].coordinates;
   const [geoData, setGeoData] = useState(null);
   const [regionCodes, setRegionCodes] = useState(new Set());
 
@@ -48,7 +43,7 @@ function Globe({ region: selectedRegion }) {
       width={SIZE}
       height={SIZE}
       projection="geoOrthographic"
-      projectionConfig={{ rotate: ROTATION[region], scale: SIZE / 2 - 4 }}
+      projectionConfig={{ rotate: [-longitude, -latitude, 0], scale: SIZE / 2 - 4 }} // Turns the region to the front
     >
       <Sphere className="globe-sea" />
       <Graticule className="globe-grid" />
