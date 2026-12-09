@@ -13,7 +13,7 @@ The project is an npm workspaces monorepo with a **React** frontend and a **Node
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) 20.11 or newer (includes npm)
+- [Node.js](https://nodejs.org/) 22.12 or newer (includes npm)
 - [Docker](https://www.docker.com/) (optional, only for running the production build in a container)
 
 ### Run in development mode
@@ -126,7 +126,7 @@ Exact versions are listed in each `package.json`.
 │   │   └── make-globe-map.js       Builds globe.json, a simplified copy of GeoJSON.json
 │   └── src/
 │       ├── App.jsx                 Routes and shared game settings
-│       ├── game.js                 Game rules: rounds, guesses, scoring, shuffle, start view per region
+│       ├── game.js                 Game rules and settings: rounds, guesses, scoring, setting choices, start view per region
 │       ├── geoData.js              Loads the game map once and shares it
 │       ├── theme.js                Material UI theme
 │       ├── playSound.js            Correct / wrong sound effects
@@ -134,8 +134,9 @@ Exact versions are listed in each `package.json`.
 │           ├── Home.jsx            Game setup screen
 │           ├── Globe.jsx           Globe on the setup screen that shows the chosen region
 │           ├── Game.jsx            Game screen: map, rounds, scoring, timer and game-over card
-│           ├── GameHud.jsx         Target country, round, points, time and guesses left
+│           ├── GameHud.jsx         Target country, round, points, time, guesses left and the result of the last guess
 │           ├── ZoomControls.jsx    Zoom buttons over the map
+│           ├── SettingToggle.jsx   One setting as a row of buttons (setup screen and scores page)
 │           ├── Navbar.jsx          Navigation bar
 │           └── Scores.jsx          Scoreboard
 ├── Dockerfile
@@ -196,7 +197,7 @@ Responses:
 - `201 Created` with `{ "gameId": 1 }`
 - `400 Bad Request` with `{ "error": "..." }` if a field is invalid or the body is not valid JSON
 
-All queries use prepared statements to prevent SQL injection.
+Submitted values are passed to SQL as parameters of prepared statements, so they cannot change a query. The only request value placed in a query directly is the region in `/api/:region`, used as a table name, and it must be one of `europe`, `africa` or `asia`.
 
 ### Environment variables
 
