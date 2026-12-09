@@ -215,7 +215,9 @@ function Game({ gameConfig }) {
       />
 
       <div className="map">
-        <ComposableMap projectionConfig={{ scale: 150 }} style={{ width: "100%", height: "100%" }}>
+        {/* "slice" fills the whole box with the map. With the default "meet", the margins beside it ignored the mouse. */}
+        <ComposableMap projectionConfig={{ scale: 150 }} preserveAspectRatio="xMidYMid slice"
+          style={{ width: "100%", height: "100%" }}>
           <ZoomableGroup
             center={position.coordinates}
             zoom={position.zoom}
