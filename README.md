@@ -56,6 +56,8 @@ Then open http://localhost:3000.
 | Length | Short: 10 countries, Long: 25 countries |
 | Clues | Name and flag: the country name and flag are shown<br>Flag only: only the flag is shown |
 
+Countries that span two continents are placed as in the UN geoscheme: Russia is in Europe, and Turkey, Kazakhstan, Georgia, Armenia, Azerbaijan and Cyprus are in Asia.
+
 ### Map feedback
 
 | Colour | Meaning |

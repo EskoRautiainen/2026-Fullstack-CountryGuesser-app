@@ -1,6 +1,8 @@
 // --------------------------------------------------------------------------------------------------------------------
 //        ADD COUNTRIES TO SQL DATABASE
 // --------------------------------------------------------------------------------------------------------------------
+// Countries that span two continents follow the UN geoscheme (M49): Russia is in Europe, and Turkey, Kazakhstan,
+// Georgia, Armenia, Azerbaijan and Cyprus are in Asia.
 const europeCountries = {
   Finland: "fi",
   France: "fr",
@@ -29,6 +31,7 @@ const europeCountries = {
   Bulgaria: "bg",
   Ukraine: "ua",
   Belarus: "by",
+  Russia: "ru",
   Estonia: "ee",
   Latvia: "lv",
   Lithuania: "lt",
