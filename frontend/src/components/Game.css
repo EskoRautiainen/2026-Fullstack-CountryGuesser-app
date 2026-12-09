@@ -37,7 +37,6 @@
 
 /* Floating panels share one look: translucent sea with a thin chart line */
 .hud-panel,
-.guess-toast,
 .zoom-controls {
   background: var(--glass);
   border: 1px solid var(--line);
@@ -102,6 +101,8 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  max-width: 440px; /* Long names such as "Democratic Republic of the Congo" wrap */
+  box-sizing: border-box;
   min-height: 64px;
   padding: 12px 20px 12px 12px;
 }
@@ -118,11 +119,6 @@
 .flag-large {
   width: 96px;
   height: 64px;
-}
-
-.flag-medium {
-  width: 54px;
-  height: 36px;
 }
 
 .target-text {
@@ -196,7 +192,8 @@
 }
 
 /* --------------------------------------------------------------------------------------------------------------------
-        GUESS TOAST: the result of the last click, large and centred at the bottom so it is hard to miss
+        GUESS TOAST: the result of the last click, centred at the bottom. It is a target panel (.hud-target) with a
+        coloured border, so it has the same size as the question it answers.
    -------------------------------------------------------------------------------------------------------------------- */
 .guess-toast {
   position: absolute;
@@ -204,14 +201,10 @@
   left: 50%;
   bottom: 24px;
   translate: -50% 0;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  max-width: calc(100% - 140px);
+  width: max-content;
+  max-width: min(440px, calc(100% - 140px)); /* Keeps clear of the zoom buttons */
   box-sizing: border-box;
-  padding: 14px 32px 14px 14px;
   border-width: 2px;
-  border-radius: 20px;
   animation: toast-in 0.25s ease-out;
 }
 
@@ -226,44 +219,16 @@
   animation: toast-in 0.25s ease-out, shake 0.4s 0.25s ease-in-out;
 }
 
-.guess-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.guess-toast.good .guess-result {
+  color: var(--good);
 }
 
-.guess-text small {
-  color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 500;
+.guess-toast.bad .guess-result {
+  color: var(--bad);
 }
 
-.guess-text strong {
-  font-family: var(--font-display);
-  font-size: 1.9rem;
-  font-weight: 700;
-  line-height: 1.1;
+.guess-toast .target-name {
   overflow-wrap: anywhere;
-}
-
-.guess-mark {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  color: var(--sea);
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.guess-toast.good .guess-mark {
-  background: var(--good);
-}
-
-.guess-toast.bad .guess-mark {
-  background: var(--bad);
 }
 
 @keyframes toast-in {
@@ -338,24 +303,8 @@
     right: 60px;
     bottom: 8px;
     translate: none;
+    width: auto;
     max-width: none;
-    gap: 12px;
-    padding: 10px 16px 10px 10px;
-  }
-
-  .guess-toast .flag-medium {
-    width: 42px;
-    height: 28px;
-  }
-
-  .guess-mark {
-    width: 38px;
-    height: 38px;
-    font-size: 1.2rem;
-  }
-
-  .guess-text strong {
-    font-size: 1.5rem;
   }
 
   .zoom-controls {
