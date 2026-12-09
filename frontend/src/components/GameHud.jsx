@@ -4,6 +4,12 @@
 
 import { MAX_GUESSES } from "../game";
 
+// What the player should know after a wrong guess
+function guessesLeftText(guessesLeft) {
+    if (guessesLeft === 0) return "Out of guesses. The answer is highlighted on the map.";
+    return guessesLeft === 1 ? "1 guess left" : `${guessesLeft} guesses left`;
+}
+
 function Flag({ country, alt, size }) {
     return <img className={`flag flag-${size}`} src={country.flag} alt={alt} />;
 }
@@ -60,10 +66,11 @@ export function GameHud({
         {lastGuess && (
             <div key={lastGuess.id} className={`guess-toast ${lastGuess.isCorrect ? "good" : "bad"}`} role="status">
                 <span className="guess-mark" aria-hidden="true">{lastGuess.isCorrect ? "✓" : "✗"}</span>
-                {lastGuess.country.flag && <Flag country={lastGuess.country} size="small" alt="" />}
-                <span>
-                    <small>{lastGuess.isCorrect ? "Correct" : "You clicked"}</small>
-                    {lastGuess.country.name}
+                {lastGuess.country.flag && <Flag country={lastGuess.country} size="medium" alt="" />}
+                <span className="guess-text">
+                    <small>{lastGuess.isCorrect ? "Correct" : "Wrong, you clicked"}</small>
+                    <strong>{lastGuess.country.name}</strong>
+                    {!lastGuess.isCorrect && <small>{guessesLeftText(lastGuess.guessesLeft)}</small>}
                 </span>
             </div>
         )}

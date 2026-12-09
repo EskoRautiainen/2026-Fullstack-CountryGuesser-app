@@ -55,7 +55,7 @@ function Game({ gameConfig }) {
   const [points, setPoints] = useState(0);                                      // round points, final score at the end
   const [time, setTime] = useState(0);                                          // seconds played
   const [gameOver, setGameOver] = useState(false);
-  const [lastGuess, setLastGuess] = useState(null);                             // { id, country, isCorrect }
+  const [lastGuess, setLastGuess] = useState(null);                             // { id, country, isCorrect, guessesLeft }
   const [revealAnswer, setRevealAnswer] = useState(null);                       // code of the country shown after the last wrong guess
   const [position, setPosition] = useState(REGION_VIEW[gameConfig.region]);    // map centre and zoom
   const [playerName, setPlayerName] = useState("");                             // name typed on the game-over card
@@ -146,7 +146,8 @@ function Game({ gameConfig }) {
     const isCorrect = country.code === currentTarget.code;
 
     setAttempt(guessesLeft);
-    setLastGuess(prev => ({ id: (prev?.id ?? 0) + 1, country, isCorrect })); // id: replays the HUD toast
+    // id replays the HUD toast. guessesLeft is kept with the guess: the live count resets when the next round starts.
+    setLastGuess(prev => ({ id: (prev?.id ?? 0) + 1, country, isCorrect, guessesLeft }));
     playSound(isCorrect);
 
     if (isCorrect) {

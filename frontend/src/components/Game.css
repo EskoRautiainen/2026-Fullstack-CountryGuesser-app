@@ -120,10 +120,9 @@
   height: 64px;
 }
 
-.flag-small {
-  width: 33px;
-  height: 22px;
-  border-radius: 3px;
+.flag-medium {
+  width: 54px;
+  height: 36px;
 }
 
 .target-text {
@@ -197,36 +196,65 @@
 }
 
 /* --------------------------------------------------------------------------------------------------------------------
-        GUESS TOAST: the result of the last click, bottom left
+        GUESS TOAST: the result of the last click, large and centred at the bottom so it is hard to miss
    -------------------------------------------------------------------------------------------------------------------- */
 .guess-toast {
   position: absolute;
   z-index: 1;
-  left: 16px;
-  bottom: 16px;
+  left: 50%;
+  bottom: 24px;
+  translate: -50% 0;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 18px 10px 10px;
-  border-radius: 999px;
-  font-weight: 600;
+  gap: 16px;
+  max-width: calc(100% - 140px);
+  box-sizing: border-box;
+  padding: 14px 32px 14px 14px;
+  border-width: 2px;
+  border-radius: 20px;
   animation: toast-in 0.25s ease-out;
 }
 
-.guess-toast small {
-  display: block;
+.guess-toast.good {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 14%, var(--glass));
+}
+
+.guess-toast.bad {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 14%, var(--glass));
+  animation: toast-in 0.25s ease-out, shake 0.4s 0.25s ease-in-out;
+}
+
+.guess-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.guess-text small {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   font-weight: 500;
 }
 
+.guess-text strong {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
 .guess-mark {
+  flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   color: var(--sea);
+  font-size: 1.5rem;
   font-weight: 700;
 }
 
@@ -241,12 +269,23 @@
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(16px) scale(0.96);
+  }
+}
+
+@keyframes shake {
+  20%, 60% {
+    transform: translateX(-6px);
+  }
+
+  40%, 80% {
+    transform: translateX(6px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .guess-toast {
+  .guess-toast,
+  .guess-toast.bad {
     animation: none;
   }
 
@@ -296,8 +335,27 @@
 
   .guess-toast {
     left: 8px;
+    right: 60px;
     bottom: 8px;
-    max-width: calc(100% - 80px);
+    translate: none;
+    max-width: none;
+    gap: 12px;
+    padding: 10px 16px 10px 10px;
+  }
+
+  .guess-toast .flag-medium {
+    width: 42px;
+    height: 28px;
+  }
+
+  .guess-mark {
+    width: 38px;
+    height: 38px;
+    font-size: 1.2rem;
+  }
+
+  .guess-text strong {
+    font-size: 1.5rem;
   }
 
   .zoom-controls {
