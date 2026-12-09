@@ -1,4 +1,4 @@
-# Fullstack GeoGuesser
+# Fullstack CountryGuesser
 
 A geography game for learning countries and flags. Players find countries on an interactive world map and earn points for accuracy and speed. Results are saved to a SQLite database and shown on a scoreboard.
 
@@ -48,7 +48,7 @@ Then open http://localhost:3000.
 ## How to play
 
 1. On the home page, choose a **region** (Europe, Africa or Asia), a **difficulty** and a **game mode**, then press **Start**.
-2. Click the country you are asked to find. You have three guesses per country.
+2. Click the country you are asked to find. You have three guesses per country. Drag the map with the left or middle mouse button, and zoom with the mouse wheel or the **+** / **−** buttons.
 3. After the last round, enter your name and press **Save score** to put your result on the **Scores** page. An empty name saves as "Anonymous". A game you leave without saving is not recorded.
 
 | Setting | Options |
@@ -61,9 +61,9 @@ Then open http://localhost:3000.
 | Colour | Meaning |
 |--------|---------|
 | Green | Correct guess |
-| Red | Wrong guess |
-| Blue | The correct country, shown for 2.5 seconds after three wrong guesses |
-| Yellow | Country under the mouse pointer |
+| Orange | Wrong guess. The country you clicked is named in the corner of the map, even outside the chosen region |
+| Magenta | The correct country, shown for 2.5 seconds after three wrong guesses |
+| Pink | Country under the mouse pointer |
 
 A sound plays after every guess.
 
@@ -95,7 +95,7 @@ For example, 1,740 round points in 100 seconds gives 1740 × 5 / 3 = 2,900 point
 
 ### Scoreboard
 
-Results are grouped by game mode and sorted from highest to lowest. Each entry shows the points, player name, region and difficulty.
+Pick a region and a difficulty to see their leaderboards, one for each kind of clue, sorted from highest to lowest. Scores from different regions and difficulties are never ranked together: a 25-country game earns far more points than a 10-country one, and Europe is easier for most players than Africa or Asia. Each entry shows the points, player name and time. The page opens on the settings of the last game played.
 
 <img width="660" height="138" alt="image" src="https://github.com/user-attachments/assets/dab8cd04-38dc-4761-a191-8483679fa56e" />
 
@@ -121,14 +121,18 @@ Exact versions are listed in each `package.json`.
 │   ├── countriesSQLite.js  Country lists per region and database seeding
 │   └── test.http           Example API requests (VS Code REST Client)
 ├── frontend/
-│   ├── public/             GeoJSON world map, flag images and sound effects
+│   ├── public/             World maps (GeoJSON.json for the game, globe.json for the home globe), flags and sounds
+│   ├── scripts/
+│   │   └── make-globe-map.js       Builds globe.json, a simplified copy of GeoJSON.json
 │   └── src/
 │       ├── App.jsx                 Routes and shared game settings
-│       ├── game.js                 Game rules: rounds, guesses, scoring, shuffle
+│       ├── game.js                 Game rules: rounds, guesses, scoring, shuffle, start view per region
+│       ├── geoData.js              Loads the game map once and shares it
 │       ├── theme.js                Material UI theme
 │       ├── playSound.js            Correct / wrong sound effects
 │       └── components/
 │           ├── Home.jsx            Game setup screen
+│           ├── Globe.jsx           Globe on the setup screen that shows the chosen region
 │           ├── Game.jsx            Game screen: map, rounds, scoring, timer and game-over card
 │           ├── GameHud.jsx         Target country, round, points, time and guesses left
 │           ├── ZoomControls.jsx    Zoom buttons over the map
@@ -149,7 +153,7 @@ When the backend starts, it:
 3. Creates the `europe`, `africa` and `asia` tables and refills them with the country names and flag codes from `countriesSQLite.js`.
 4. Registers the API routes and listens on `PORT` (default 3000).
 
-Country names must match the `name` property of the features in `frontend/public/GeoJSON.json`; otherwise the country cannot be guessed.
+Each country's flag code must match the `ISO3166-1-Alpha-2` property of its shapes in `frontend/public/GeoJSON.json` (in lower case); otherwise the country cannot be guessed. The name is only displayed, so it can be written freely.
 
 ### API
 
@@ -219,5 +223,5 @@ docker compose down -v
 ## Known issues
 
 - Small countries are hard to click, even when zoomed in.
-- `GeoJSON.json` is about 15 MB, so the game screen loads slowly on the first visit.
+- `GeoJSON.json` is about 15 MB, so the game screen loads slowly on the first visit. The home screen starts downloading it in the background.
 - The scoreboard does not prevent fake results: anyone can send a valid request to `POST /api/gamedata`.

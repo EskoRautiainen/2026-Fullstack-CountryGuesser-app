@@ -1,16 +1,23 @@
+/* Night-chart palette. MUI colours in theme.js match these; change both together. */
 :root {
-  --bg: #141518;
-  --surface: #1d1f24;
-  --border: #2a2d34;
-  --text: #e8e9ec;
-  --muted: #8b8f98;
-  --accent: #facc15;
-  --good: #22c55e;
-  --bad: #ef4444;
+  --sea: #0E2033;      /* page and map background */
+  --panel: #14304A;    /* raised surfaces */
+  --line: #26476A;     /* borders and dividers */
+  --land: #D9E2EA;     /* countries on the map */
+  --text: #EEF3F7;
+  --muted: #8EA4BA;
+  --accent: #F0609C;   /* chart-route magenta: the country to find and the main action */
+  --accent-soft: #F5A6C9; /* a country under the pointer */
+  --glass: rgba(14, 32, 51, 0.82); /* panels floating over the map */
+  --good: #3DD68C;
+  --bad: #FF7A45;
 
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+
+  font-family: var(--font);
   color: var(--text);
-  background: var(--bg);
+  background: var(--sea);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -19,6 +26,11 @@ body,
 #root {
   height: 100%;
   margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* The navbar takes what it needs; the page gets the rest. The game page never scrolls. */
@@ -33,10 +45,10 @@ body,
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 0 16px;
-  height: 48px;
+  padding: 0 20px;
+  height: 52px;
   flex-shrink: 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 
 .navbar a {
@@ -51,25 +63,31 @@ body,
 }
 
 .navbar .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
   font-weight: 700;
-  letter-spacing: -0.3px;
 }
 
 .nav-links {
   display: flex;
-  gap: 4px;
+  gap: 20px;
+  align-self: stretch;
 }
 
+/* The current page is underlined like a route on the chart */
 .nav-links a {
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
 }
 
 .nav-links a.active {
-  background: var(--surface);
-  color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
 .page {
@@ -78,31 +96,55 @@ body,
   overflow-y: auto;
 }
 
-/* Home: one card, centred */
-.home {
-  min-height: 100%;
-  display: grid;
-  place-items: center;
-  padding: 24px 16px;
-}
-
-.home-card {
-  width: min(400px, 100%);
-  padding: 28px;
-}
-
-/* Scores: two boards side by side, stacked on phones */
+/* --------------------------------------------------------------------------------------------------------------------
+        SCORES: filters for region and difficulty, then one leaderboard per kind of clue
+   -------------------------------------------------------------------------------------------------------------------- */
 .scores {
-  max-width: 880px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 32px 24px;
+}
+
+.scores h1 {
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.scores-filters {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 16px 40px;
+  margin-bottom: 32px;
+}
+
+@media (max-width: 640px) {
+  .scores-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+.scores-status,
+.board-empty {
+  margin: 0;
+  color: var(--muted);
 }
 
 .boards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px;
+  gap: 24px 40px;
   align-items: start;
+}
+
+.board h2 {
+  margin: 0 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent);
+  font-size: 1.1rem;
+  font-weight: 600;
 }
 
 .board-list {
@@ -114,21 +156,28 @@ body,
 .board-list li {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
-  border-top: 1px solid var(--border);
-  font-variant-numeric: tabular-nums;
+  gap: 14px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--line);
 }
 
 .board-list .rank {
-  width: 24px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
   font-weight: 600;
-  text-align: right;
 }
 
-.board-list .rank.top {
-  color: var(--accent);
+/* The top three get a filled marker, like pins on the chart */
+.board-list .podium .rank {
+  background: var(--accent);
+  color: var(--sea);
 }
 
 .board-list .player {
@@ -136,17 +185,143 @@ body,
   min-width: 0;
   display: flex;
   flex-direction: column;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
 .board-list small {
   color: var(--muted);
-  text-transform: capitalize;
+  font-size: 0.85rem;
+  font-weight: 400;
 }
 
-.home-setting {
+.board-list .points {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------------------------------------------------
+        SETTING BUTTONS: a label over a row of choices (setup screen and scores page)
+   -------------------------------------------------------------------------------------------------------------------- */
+.setting {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 16px;
+  gap: 6px;
+}
+
+.setting > span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.setting small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.setting .MuiToggleButton-root {
+  flex-direction: column;
+  line-height: 1.25;
+  padding: 8px;
+}
+
+/* --------------------------------------------------------------------------------------------------------------------
+        HOME: the setup form beside a globe that shows the chosen region
+   -------------------------------------------------------------------------------------------------------------------- */
+.home {
+  min-height: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 620px);
+  align-items: center;
+  justify-content: center;
+  gap: 24px 64px;
+  padding: 32px 24px;
+}
+
+.home-setup h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.home-intro {
+  margin: 12px 0 28px;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.home-setup .setting {
+  margin-bottom: 18px;
+}
+
+.home-setup .MuiButton-root {
+  margin-top: 10px;
+  padding: 12px;
+  font-size: 1.1rem;
+}
+
+.globe {
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 120px);
+}
+
+.globe-sea {
+  fill: var(--panel);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.globe-grid {
+  stroke: var(--line);
+  stroke-width: 0.75;
+}
+
+.globe-land {
+  fill: #4D6680;
+  stroke: var(--panel);
+  stroke-width: 0.5;
+  pointer-events: none;
+}
+
+.globe-land.in-region {
+  fill: var(--land);
+}
+
+/* Phones and narrow windows: a smaller globe above the form */
+@media (max-width: 900px) {
+  .home {
+    grid-template-columns: minmax(0, 420px);
+    align-content: start;
+    gap: 16px;
+    padding-top: 12px;
+  }
+
+  .globe {
+    order: -1;
+    justify-self: center;
+    width: min(200px, 55vw);
+  }
+
+  .home-setup h1 {
+    font-size: 2.75rem;
+  }
+
+  .home-intro {
+    margin: 8px 0 20px;
+    font-size: 1rem;
+  }
+
+  .home-setup .setting {
+    margin-bottom: 14px;
+  }
 }

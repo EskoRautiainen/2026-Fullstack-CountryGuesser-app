@@ -86,7 +86,7 @@ const asiaCountries = {
   Taiwan: "tw",
   Tajikistan: "tj",
   Thailand: "th",
-  "East Timor": "tl", // Must match the name in GeoJSON.json
+  "East Timor": "tl",
   Turkey: "tr",
   Turkmenistan: "tm",
   "United Arab Emirates": "ae",
@@ -113,7 +113,7 @@ const africaCountries = {
   Egypt: "eg",
   "Equatorial Guinea": "gq",
   Eritrea: "er",
-  eSwatini: "sz", // Must match the name in GeoJSON.json
+  Eswatini: "sz",
   Ethiopia: "et",
   Gabon: "ga",
   Gambia: "gm",
@@ -136,7 +136,7 @@ const africaCountries = {
   Niger: "ne",
   Nigeria: "ng",
   Rwanda: "rw",
-  "São Tomé and Principe": "st", // Must match the name in GeoJSON.json
+  "São Tomé and Príncipe": "st",
   Senegal: "sn",
   Seychelles: "sc",
   "Sierra Leone": "sl",
@@ -144,7 +144,7 @@ const africaCountries = {
   "South Africa": "za",
   "South Sudan": "ss",
   Sudan: "sd",
-  "United Republic of Tanzania": "tz", // Must match the name in GeoJSON.json
+  Tanzania: "tz",
   Togo: "tg",
   Tunisia: "tn",
   Uganda: "ug",

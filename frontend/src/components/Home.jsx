@@ -1,64 +1,48 @@
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
-
-// MUI imports
-import Paper from "@mui/material/Paper";
-import Typography from "@mui/material/Typography";
-import ToggleButton from "@mui/material/ToggleButton";
-import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import { useEffect, useState } from "react";
 import Button from "@mui/material/Button";
-import { DEFAULT_SETTINGS, ROUNDS } from "../game";
+import Globe from "./Globe";
+import SettingToggle from "./SettingToggle";
+import { loadGeoData } from "../geoData";
+import { DEFAULT_SETTINGS, MAX_GUESSES, SETTINGS } from "../game";
 
-// One segmented control per setting: [state key, label, options]
-const SETTINGS = [
-  ["region", "Region", [["europe", "Europe"], ["africa", "Africa"], ["asia", "Asia"]]],
-  ["difficulty", "Difficulty", [["easy", `Easy · ${ROUNDS.easy}`], ["hard", `Hard · ${ROUNDS.hard}`]]],
-  ["mode", "Mode", [["nameflag", "Name + flag"], ["flag", "Flag only"]]],
-];
-
+// --------------------------------------------------------------------------------------------------------------------
+//        GAME SETUP SCREEN
+// --------------------------------------------------------------------------------------------------------------------
 function Home({ setGameConfig }) {
   const navigate = useNavigate();
-
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
 
-  // Start game function. The player's name is asked on the game-over card.
+  // Start downloading the game map now, so the game opens without waiting. A failure is reported by the game.
+  useEffect(() => { loadGeoData().catch(() => {}); }, []);
+
+  // The player's name is asked on the game-over card
   const startGame = (e) => {
     e.preventDefault();
     setGameConfig(settings);
     navigate("/play");
-};
+  };
 
-// --------------------------------------------------------------------------------------------------------------------
-//        GAME CONFIGURATION SCREEN
-// --------------------------------------------------------------------------------------------------------------------
-
-return (
+  return (
     <div className="home">
-      <Paper component="form" onSubmit={startGame} variant="outlined" className="home-card">
-        <Typography variant="h5" component="h1" fontWeight={700}>GeoGuesser</Typography>
-        <Typography color="text.secondary" sx={{ mb: 1 }}>Find countries on the map.</Typography>
+      <form className="home-setup" onSubmit={startGame}>
+        <h1>CountryGuesser</h1>
+        <p className="home-intro">
+          Find countries on a blank world map. You get {MAX_GUESSES} guesses for each one, and fewer guesses
+          and a faster time score more points.
+        </p>
 
-        {SETTINGS.map(([key, label, options]) => (
-          <div key={key} className="home-setting">
-            <Typography id={`${key}-label`} variant="caption" color="text.secondary">{label}</Typography>
-            <ToggleButtonGroup
-              exclusive fullWidth size="small" color="primary"
-              aria-labelledby={`${key}-label`}
-              value={settings[key]}
-              // Clicking the selected option gives null: keep the current choice
-              onChange={(_, value) => value && setSettings(s => ({ ...s, [key]: value }))}
-            >
-              {options.map(([value, text]) => (
-                <ToggleButton key={value} value={value}>{text}</ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </div>
+        {Object.keys(SETTINGS).map(setting => (
+          <SettingToggle key={setting} setting={setting} value={settings[setting]}
+            onChange={value => setSettings(s => ({ ...s, [setting]: value }))} />
         ))}
 
-        <Button type="submit" variant="contained" size="large" fullWidth autoFocus sx={{ mt: 3 }}>
-          Start
+        <Button type="submit" variant="contained" size="large" fullWidth autoFocus>
+          Start game
         </Button>
-      </Paper>
+      </form>
+
+      <Globe region={settings.region} />
     </div>
   );
 }

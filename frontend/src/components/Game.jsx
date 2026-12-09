@@ -6,34 +6,40 @@ import TextField from "@mui/material/TextField";
 import { GameHud } from "./GameHud";
 import ZoomControls from "./ZoomControls";
 import playSound from "../playSound";
-import { ROUNDS, MAX_GUESSES, REVEAL_MS, roundPoints, finalScore, shuffle } from "../game";
+import { loadGeoData } from "../geoData";
+import { REGION_VIEW, ROUNDS, MAX_GUESSES, REVEAL_MS, roundPoints, finalScore, shuffle } from "../game";
 import "./Game.css";
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 12; // Close enough to click small countries such as Malta or Luxembourg
 const ZOOM_STEP = 1.5;
 
+// Pan with the left or middle mouse button. Wheel events report button 0 and touch events have no button.
+const isPanZoomEvent = (e) => !e.ctrlKey && (!e.button || e.button === 1);
+
+// A middle click would otherwise start the browser's autoscroll
+const preventAutoscroll = (e) => { if (e.button === 1) e.preventDefault(); };
+
+// Map colours, defined with the rest of the palette in index.css
 const COLORS = {
-  country: "#FFFFFF",
-  hover: "#FFD700",
-  correct: "#00FF00",
-  wrong: "#FF0000",
-  reveal: "#0000FF",
+  country: "var(--land)",
+  hover: "var(--accent-soft)",
+  correct: "var(--good)",
+  wrong: "var(--bad)",
+  reveal: "var(--accent)",
 };
 
-// GeoJSON.json is ~15 MB, so fetch and parse it once and reuse it on later visits to /play.
-let geoDataPromise = null;
-function loadGeoData() {
-  geoDataPromise ??= fetch("/GeoJSON.json")
-    .then(res => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    })
-    .catch(err => {
-      geoDataPromise = null; // Allow a retry on the next visit
-      throw err;
-    });
-  return geoDataPromise;
+const flagUrl = (code) => `/flags/${code}.png`;
+
+// The country of a map shape, matched by its ISO 3166-1 alpha-2 code, so a click anywhere in the world can be named.
+// Countries of the region keep the name the API gives them. Shapes that belong to no country (code "-99", such as
+// Bir Tawil) are told apart by name and have no flag.
+function countryOf(geo, regionCountries) {
+  const { name, "ISO3166-1-Alpha-2": isoCode } = geo.properties;
+  if (isoCode === "-99") return { code: name, name, flag: null };
+
+  const code = isoCode.toLowerCase(); // Lower case like the API codes and the flag file names
+  return regionCountries.find(c => c.code === code) ?? { code, name, flag: flagUrl(code) };
 }
 
 // --------------------------------------------------------------------------------------------------------------------
@@ -49,10 +55,9 @@ function Game({ gameConfig }) {
   const [points, setPoints] = useState(0);                                      // round points, final score at the end
   const [time, setTime] = useState(0);                                          // seconds played
   const [gameOver, setGameOver] = useState(false);
-  const [clickedCountry, setClickedCountry] = useState(null);                   // country object of the last click
-  const [lastGuess, setLastGuess] = useState(null);                             // { name, isCorrect }
-  const [revealAnswer, setRevealAnswer] = useState(null);                       // country shown after the last wrong guess
-  const [position, setPosition] = useState({ coordinates: [30, 30], zoom: 3 }); // map centre and zoom
+  const [lastGuess, setLastGuess] = useState(null);                             // { id, country, isCorrect }
+  const [revealAnswer, setRevealAnswer] = useState(null);                       // code of the country shown after the last wrong guess
+  const [position, setPosition] = useState(REGION_VIEW[gameConfig.region]);    // map centre and zoom
   const [playerName, setPlayerName] = useState("");                             // name typed on the game-over card
   const [saveState, setSaveState] = useState("idle");                           // idle | saving | saved | error
 
@@ -79,7 +84,7 @@ function Game({ gameConfig }) {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const countries = (await res.json()).map(country => ({
           ...country,
-          flag: `/flags/${country.code}.png`,
+          flag: flagUrl(country.code),
         }));
         if (ignore) return;
 
@@ -133,16 +138,15 @@ function Game({ gameConfig }) {
     setGameOver(true);
   }
 
-  const handleClickCountry = (name) => {
+  const handleClickCountry = (country) => {
     // Ignore clicks after the game ends, before the targets load, and while the answer is revealed (0 guesses left)
     if (gameOver || !currentTarget || attempt === 0) return;
 
     const guessesLeft = attempt - 1;
-    const isCorrect = name === currentTarget.name;
+    const isCorrect = country.code === currentTarget.code;
 
     setAttempt(guessesLeft);
-    setClickedCountry(allCountries.find(c => c.name === name)); // undefined for countries outside the region
-    setLastGuess({ name, isCorrect });
+    setLastGuess(prev => ({ id: (prev?.id ?? 0) + 1, country, isCorrect })); // id: replays the HUD toast
     playSound(isCorrect);
 
     if (isCorrect) {
@@ -150,7 +154,7 @@ function Game({ gameConfig }) {
       nextRound(points + roundPoints(attempt));
     } else if (guessesLeft === 0) {
       // Out of guesses: show the correct country, then move on with no points
-      setRevealAnswer(currentTarget.name);
+      setRevealAnswer(currentTarget.code);
       revealTimer.current = setTimeout(() => {
         setRevealAnswer(null);
         nextRound(points);
@@ -192,10 +196,10 @@ function Game({ gameConfig }) {
 // --------------------------------------------------------------------------------------------------------------------
 //        RENDER
 // --------------------------------------------------------------------------------------------------------------------
-  // Fill colour of a country: the revealed answer is blue, the last guess green or red
-  function fillFor(name) {
-    if (revealAnswer === name) return COLORS.reveal;
-    if (lastGuess?.name === name) return lastGuess.isCorrect ? COLORS.correct : COLORS.wrong;
+  // Fill colour of a country: the revealed answer in the accent colour, the last guess green or orange
+  function fillFor(code) {
+    if (revealAnswer === code) return COLORS.reveal;
+    if (lastGuess?.country.code === code) return lastGuess.isCorrect ? COLORS.correct : COLORS.wrong;
     return null;
   }
 
@@ -208,31 +212,34 @@ function Game({ gameConfig }) {
         targetCountries={targetCountries}
         currentIndex={currentIndex}
         currentTarget={currentTarget}
-        clickedCountry={clickedCountry}
         lastGuess={lastGuess}
         attempt={attempt}
         mode={gameConfig.mode}
       />
 
-      <div className="map">
-        <ComposableMap projectionConfig={{ scale: 150 }} style={{ width: "100%", height: "100%" }}>
+      {/* Capture phase: d3-zoom stops the mousedown from bubbling up to React */}
+      <div className="map" onMouseDownCapture={preventAutoscroll}>
+        {/* "slice" fills the whole box with the map. With the default "meet", the margins beside it ignored the mouse. */}
+        <ComposableMap projectionConfig={{ scale: 150 }} preserveAspectRatio="xMidYMid slice"
+          style={{ width: "100%", height: "100%" }}>
           <ZoomableGroup
             center={position.coordinates}
             zoom={position.zoom}
             minZoom={MIN_ZOOM} // Same limits for the mouse wheel / pinch as for the buttons
             maxZoom={MAX_ZOOM}
+            filterZoomEvent={isPanZoomEvent}
             onMoveEnd={setPosition}
           >
             <Geographies geography={geoData}>
               {({ geographies }) =>
                 geographies.map((geo) => {
-                  const name = geo.properties.name;
-                  const fill = fillFor(name);
+                  const country = countryOf(geo, allCountries);
+                  const fill = fillFor(country.code);
                   return (
                     <Geography
                       key={geo.rsmKey}
                       geography={geo}
-                      onClick={() => handleClickCountry(name)}
+                      onClick={() => handleClickCountry(country)}
                       style={{
                         default: { fill: fill ?? COLORS.country, outline: "none" },
                         hover: { fill: fill ?? COLORS.hover, outline: "none" },
@@ -246,6 +253,8 @@ function Game({ gameConfig }) {
           </ZoomableGroup>
         </ComposableMap>
 
+        {!geoData && <p className="map-status">Loading the map…</p>}
+
         <ZoomControls onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} />
 
         {gameOver && (
@@ -253,7 +262,7 @@ function Game({ gameConfig }) {
             <div className="game-over-card">
               <p id="game-over-title" className="hud-label">Game over</p>
               <p className="final-points">{points} <small>pts</small></p>
-              <p className="final-detail">{score}/{targetCountries.length} correct · {time}s</p>
+              <p className="final-detail">{score} of {targetCountries.length} correct in {time} seconds</p>
 
               {saveState === "saved" ? (
                 <p className="save-done">Saved as {savedName}</p>
