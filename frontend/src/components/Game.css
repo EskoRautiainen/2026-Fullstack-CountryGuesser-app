@@ -17,6 +17,14 @@
   display: block;
 }
 
+/* A border in the sea colour, the same width in screen pixels at every zoom level */
+.map .rsm-geography {
+  stroke: var(--bg);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
 .zoom-controls {
   position: absolute;
   right: 12px;
