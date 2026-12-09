@@ -202,17 +202,16 @@
 }
 
 /* --------------------------------------------------------------------------------------------------------------------
-        GUESS TOAST: the result of the last click, centred at the bottom. It is a target panel (.hud-target) with a
-        coloured border, so it has the same size as the question it answers.
+        GUESS TOAST: the result of the last click, in the bottom left corner so it hides as little of the map as
+        possible. It is a target panel (.hud-target) with a coloured border, so it has the size of the question.
    -------------------------------------------------------------------------------------------------------------------- */
 .guess-toast {
   position: absolute;
   z-index: 1;
-  left: 50%;
-  bottom: calc(var(--hud-inset) * 1.5);
-  translate: -50% 0;
+  left: var(--hud-inset);
+  bottom: var(--hud-inset);
   width: max-content;
-  max-width: min(440px, calc(100% - 140px)); /* Keeps clear of the zoom buttons */
+  max-width: min(440px, calc(100% - 2 * var(--hud-inset) - 56px)); /* Keeps clear of the zoom buttons */
   box-sizing: border-box;
   border-width: 2px;
   animation: toast-in 0.25s ease-out;
@@ -287,10 +286,7 @@
   }
 
   .guess-toast {
-    left: var(--hud-inset);
-    right: calc(var(--hud-inset) + 48px); /* Beside the zoom buttons */
-    bottom: var(--hud-inset);
-    translate: none;
+    right: calc(var(--hud-inset) + 48px); /* Fills the width beside the zoom buttons */
     width: auto;
     max-width: none;
   }

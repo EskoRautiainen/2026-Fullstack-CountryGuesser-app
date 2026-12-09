@@ -61,7 +61,7 @@ Then open http://localhost:3000.
 | Colour | Meaning |
 |--------|---------|
 | Green | Correct guess |
-| Orange | Wrong guess. The country you clicked and the guesses you have left are shown in a box at the bottom of the map, even for a country outside the chosen region |
+| Orange | Wrong guess. The country you clicked and the guesses you have left are shown in a box in the bottom left corner of the map, even for a country outside the chosen region |
 | Magenta | The correct country, shown for 2.5 seconds after three wrong guesses |
 | Pink | Country under the mouse pointer |
 
