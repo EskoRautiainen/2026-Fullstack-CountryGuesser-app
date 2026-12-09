@@ -8,7 +8,7 @@ function Navbar() {
     <nav className='navbar'>
       <NavLink to="/" className='brand'>
         <img src="/favicon.svg" alt="" width={26} height={26} />
-        GeoGuesser
+        CountryGuesser
       </NavLink>
       {/* NavLink adds the "active" class to the current page's link */}
       <div className='nav-links'>

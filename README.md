@@ -1,4 +1,4 @@
-# Fullstack GeoGuesser
+# Fullstack CountryGuesser
 
 A geography game for learning countries and flags. Players find countries on an interactive world map and earn points for accuracy and speed. Results are saved to a SQLite database and shown on a scoreboard.
 

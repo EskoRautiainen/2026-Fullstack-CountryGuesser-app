@@ -26,7 +26,7 @@ function Home({ setGameConfig }) {
   return (
     <div className="home">
       <form className="home-setup" onSubmit={startGame}>
-        <h1>GeoGuesser</h1>
+        <h1>CountryGuesser</h1>
         <p className="home-intro">
           Find countries on a blank world map. You get {MAX_GUESSES} guesses for each one, and fewer guesses
           and a faster time score more points.
