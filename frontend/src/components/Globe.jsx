@@ -3,24 +3,28 @@
 // --------------------------------------------------------------------------------------------------------------------
 import { useDeferredValue, useEffect, useState } from "react";
 import { ComposableMap, Geographies, Geography, Graticule, Sphere } from "react-simple-maps";
-import { loadGeoData } from "../geoData";
 import { REGION_VIEW } from "../game";
 
 const SIZE = 600;
 
 function Globe({ region: selectedRegion }) {
-  // Redrawing the detailed map takes a moment, so the setup buttons update first and the globe follows
+  // The globe is redrawn on every turn. Deferring it lets the setup buttons update first on slow devices.
   const region = useDeferredValue(selectedRegion);
   const [longitude, latitude] = REGION_VIEW[region].coordinates;
   const [geoData, setGeoData] = useState(null);
   const [regionCodes, setRegionCodes] = useState(new Set());
 
-  // Loading the map here also means it is ready when the game starts
+  // globe.json is a light copy of the game map made by scripts/make-globe-map.js. The globe is redrawn on every turn,
+  // which took most of a second with the full map.
   useEffect(() => {
     let ignore = false;
-    loadGeoData()
+    fetch("/globe.json")
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then(data => { if (!ignore) setGeoData(data); })
-      .catch(err => console.error("Failed to load GeoJSON:", err));
+      .catch(err => console.error("Failed to load the globe map:", err));
     return () => { ignore = true; };
   }, []);
 

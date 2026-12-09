@@ -1,9 +1,10 @@
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Button from "@mui/material/Button";
 import Globe from "./Globe";
+import { loadGeoData } from "../geoData";
 import { DEFAULT_SETTINGS, MAX_GUESSES, ROUNDS } from "../game";
 
 // One segmented control per setting: [state key, label, options as [value, text, detail]]
@@ -22,6 +23,9 @@ const SETTINGS = [
 function Home({ setGameConfig }) {
   const navigate = useNavigate();
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+
+  // Start downloading the game map now, so the game opens without waiting. A failure is reported by the game.
+  useEffect(() => { loadGeoData().catch(() => {}); }, []);
 
   // The player's name is asked on the game-over card
   const startGame = (e) => {

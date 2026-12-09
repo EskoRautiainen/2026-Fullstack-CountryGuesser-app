@@ -121,14 +121,18 @@ Exact versions are listed in each `package.json`.
 │   ├── countriesSQLite.js  Country lists per region and database seeding
 │   └── test.http           Example API requests (VS Code REST Client)
 ├── frontend/
-│   ├── public/             GeoJSON world map, flag images and sound effects
+│   ├── public/             World maps (GeoJSON.json for the game, globe.json for the home globe), flags and sounds
+│   ├── scripts/
+│   │   └── make-globe-map.js       Builds globe.json, a simplified copy of GeoJSON.json
 │   └── src/
 │       ├── App.jsx                 Routes and shared game settings
-│       ├── game.js                 Game rules: rounds, guesses, scoring, shuffle
+│       ├── game.js                 Game rules: rounds, guesses, scoring, shuffle, start view per region
+│       ├── geoData.js              Loads the game map once and shares it
 │       ├── theme.js                Material UI theme
 │       ├── playSound.js            Correct / wrong sound effects
 │       └── components/
 │           ├── Home.jsx            Game setup screen
+│           ├── Globe.jsx           Globe on the setup screen that shows the chosen region
 │           ├── Game.jsx            Game screen: map, rounds, scoring, timer and game-over card
 │           ├── GameHud.jsx         Target country, round, points, time and guesses left
 │           ├── ZoomControls.jsx    Zoom buttons over the map
@@ -219,5 +223,5 @@ docker compose down -v
 ## Known issues
 
 - Small countries are hard to click, even when zoomed in.
-- `GeoJSON.json` is about 15 MB, so the game screen loads slowly on the first visit.
+- `GeoJSON.json` is about 15 MB, so the game screen loads slowly on the first visit. The home screen starts downloading it in the background.
 - The scoreboard does not prevent fake results: anyone can send a valid request to `POST /api/gamedata`.
