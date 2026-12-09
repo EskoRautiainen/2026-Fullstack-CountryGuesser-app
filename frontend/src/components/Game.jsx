@@ -60,6 +60,7 @@ function Game({ gameConfig }) {
   const [position, setPosition] = useState(REGION_VIEW[gameConfig.region]);    // map centre and zoom
   const [playerName, setPlayerName] = useState("");                             // name typed on the game-over card
   const [saveState, setSaveState] = useState("idle");                           // idle | saving | saved | error
+  const [loadFailed, setLoadFailed] = useState(false);                          // the map or the countries did not load
 
   const currentTarget = targetCountries[currentIndex];
   const isLoaded = geoData !== null && targetCountries.length > 0;
@@ -75,7 +76,10 @@ function Game({ gameConfig }) {
     let ignore = false;
     loadGeoData()
       .then(data => { if (!ignore) setGeoData(data); })
-      .catch(err => console.error("Failed to load GeoJSON:", err));
+      .catch(err => {
+        console.error("Failed to load GeoJSON:", err);
+        if (!ignore) setLoadFailed(true);
+      });
     return () => { ignore = true; };
   }, []);
 
@@ -95,6 +99,7 @@ function Game({ gameConfig }) {
         setTargetCountries(shuffle(countries).slice(0, ROUNDS[gameConfig.difficulty] ?? ROUNDS.easy));
       } catch (err) {
         console.error("Failed to load countries:", err);
+        if (!ignore) setLoadFailed(true);
       }
     }
     fetchCountries();
@@ -256,7 +261,11 @@ function Game({ gameConfig }) {
           </ZoomableGroup>
         </ComposableMap>
 
-        {!geoData && <p className="map-status">Loading the map…</p>}
+        {loadFailed ? (
+          <p className="map-status" role="alert">
+            The game could not be loaded. Check that the server is running, then reload the page.
+          </p>
+        ) : !geoData && <p className="map-status">Loading the map…</p>}
 
         <ZoomControls onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} />
 
