@@ -61,9 +61,9 @@ Then open http://localhost:3000.
 | Colour | Meaning |
 |--------|---------|
 | Green | Correct guess |
-| Red | Wrong guess. The country you clicked is named in the header, even outside the chosen region |
-| Blue | The correct country, shown for 2.5 seconds after three wrong guesses |
-| Yellow | Country under the mouse pointer |
+| Orange | Wrong guess. The country you clicked is named in the corner of the map, even outside the chosen region |
+| Magenta | The correct country, shown for 2.5 seconds after three wrong guesses |
+| Pink | Country under the mouse pointer |
 
 A sound plays after every guess.
 

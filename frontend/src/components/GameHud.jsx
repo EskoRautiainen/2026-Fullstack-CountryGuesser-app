@@ -1,26 +1,11 @@
 // --------------------------------------------------------------------------------------------------------------------}
-//        GAME HUD: target country, progress and guesses in one compact bar
+//        GAME HUD: panels floating over the map (target, progress, and the result of the last guess)
 //  -------------------------------------------------------------------------------------------------------------------}
 
 import { MAX_GUESSES } from "../game";
 
-// The flag, plus the name in "Name + flag" mode. Areas without a flag (such as Bir Tawil) always show their name.
-// hideName: in flag-only mode the alt text must not reveal the answer.
-function CountryLabel({ country, mode, hideName }) {
-    return (
-        <>
-            {country.flag && (
-                <img
-                    className="flag"
-                    src={country.flag}
-                    alt={hideName && mode === "flag" ? "Flag of the country to find" : `${country.name} flag`}
-                    width={54}
-                    height={36}
-                />
-            )}
-            {(mode === "nameflag" || !country.flag) && <span>{country.name}</span>}
-        </>
-    );
+function Flag({ country, alt, size }) {
+    return <img className={`flag flag-${size}`} src={country.flag} alt={alt} />;
 }
 
 // Receive props from Game.jsx
@@ -36,34 +21,52 @@ export function GameHud({
     mode,
 }) {
     const total = targetCountries.length;
+    const showName = mode === "nameflag";
 
     return (
-    <header className="hud">
-        <div className="hud-target">
-            <span className="hud-label">Find</span>
-            {currentTarget && <CountryLabel country={currentTarget} mode={mode} hideName />}
-        </div>
+    <>
+        <header className="hud">
+            {/* The target changes each round; aria-live reads the new one out */}
+            <section className="hud-panel hud-target" aria-live="polite">
+                {currentTarget && (
+                    <>
+                        <Flag
+                            country={currentTarget}
+                            size="large"
+                            alt={showName ? `${currentTarget.name} flag` : "Flag of the country to find"}
+                        />
+                        <div className="target-text">
+                            <span className="hud-label">{showName ? "Find" : "Find the country with this flag"}</span>
+                            {showName && <strong className="target-name">{currentTarget.name}</strong>}
+                            <span className="guesses" role="img" aria-label={`${attempt} of ${MAX_GUESSES} guesses left`}>
+                                {Array.from({ length: MAX_GUESSES }, (_, i) => (
+                                    <i key={i} className={i < attempt ? "left" : ""} />
+                                ))}
+                            </span>
+                        </div>
+                    </>
+                )}
+            </section>
 
-        <div className="hud-stats">
-            <span><small>Round</small> <b>{currentIndex + 1}/{total}</b></span>
-            <span><small>Correct</small> <b>{score}/{total}</b></span>
-            <span><small>Points</small> <b>{points}</b></span>
-            <span><small>Time</small> <b>{time}s</b></span>
-        </div>
+            <section className="hud-panel hud-stats">
+                <span><b>{currentIndex + 1}/{total}</b><small>Round</small></span>
+                <span><b>{score}</b><small>Correct</small></span>
+                <span><b>{points}</b><small>Points</small></span>
+                <span><b>{time}s</b><small>Time</small></span>
+            </section>
+        </header>
 
-        <div className="hud-guess">
-            {lastGuess && (
-                <span className={`last-guess ${lastGuess.isCorrect ? "good" : "bad"}`} title="You clicked">
-                    {lastGuess.isCorrect ? "✓" : "✗"}
-                    <CountryLabel country={lastGuess.country} mode={mode} />
+        {/* key: a new guess remounts the toast, which plays its entrance again */}
+        {lastGuess && (
+            <div key={lastGuess.id} className={`guess-toast ${lastGuess.isCorrect ? "good" : "bad"}`} role="status">
+                <span className="guess-mark" aria-hidden="true">{lastGuess.isCorrect ? "✓" : "✗"}</span>
+                {lastGuess.country.flag && <Flag country={lastGuess.country} size="small" alt="" />}
+                <span>
+                    <small>{lastGuess.isCorrect ? "Correct" : "You clicked"}</small>
+                    {lastGuess.country.name}
                 </span>
-            )}
-            <span className="guesses" role="img" aria-label={`${attempt} of ${MAX_GUESSES} guesses left`}>
-                {Array.from({ length: MAX_GUESSES }, (_, i) => (
-                    <i key={i} className={i < attempt ? "left" : ""} />
-                ))}
-            </span>
-        </div>
-    </header>
+            </div>
+        )}
+    </>
     );
 }

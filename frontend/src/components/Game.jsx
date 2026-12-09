@@ -20,12 +20,13 @@ const isPanZoomEvent = (e) => !e.ctrlKey && (!e.button || e.button === 1);
 // A middle click would otherwise start the browser's autoscroll
 const preventAutoscroll = (e) => { if (e.button === 1) e.preventDefault(); };
 
+// Map colours, defined with the rest of the palette in index.css
 const COLORS = {
-  country: "#FFFFFF",
-  hover: "#FFD700",
-  correct: "#00FF00",
-  wrong: "#FF0000",
-  reveal: "#0000FF",
+  country: "var(--land)",
+  hover: "var(--accent-soft)",
+  correct: "var(--good)",
+  wrong: "var(--bad)",
+  reveal: "var(--accent)",
 };
 
 const flagUrl = (code) => `/flags/${code}.png`;
@@ -54,7 +55,7 @@ function Game({ gameConfig }) {
   const [points, setPoints] = useState(0);                                      // round points, final score at the end
   const [time, setTime] = useState(0);                                          // seconds played
   const [gameOver, setGameOver] = useState(false);
-  const [lastGuess, setLastGuess] = useState(null);                             // { country, isCorrect }
+  const [lastGuess, setLastGuess] = useState(null);                             // { id, country, isCorrect }
   const [revealAnswer, setRevealAnswer] = useState(null);                       // code of the country shown after the last wrong guess
   const [position, setPosition] = useState({ coordinates: [30, 30], zoom: 3 }); // map centre and zoom
   const [playerName, setPlayerName] = useState("");                             // name typed on the game-over card
@@ -145,7 +146,7 @@ function Game({ gameConfig }) {
     const isCorrect = country.code === currentTarget.code;
 
     setAttempt(guessesLeft);
-    setLastGuess({ country, isCorrect });
+    setLastGuess(prev => ({ id: (prev?.id ?? 0) + 1, country, isCorrect })); // id: replays the HUD toast
     playSound(isCorrect);
 
     if (isCorrect) {
@@ -195,7 +196,7 @@ function Game({ gameConfig }) {
 // --------------------------------------------------------------------------------------------------------------------
 //        RENDER
 // --------------------------------------------------------------------------------------------------------------------
-  // Fill colour of a country: the revealed answer is blue, the last guess green or red
+  // Fill colour of a country: the revealed answer in the accent colour, the last guess green or orange
   function fillFor(code) {
     if (revealAnswer === code) return COLORS.reveal;
     if (lastGuess?.country.code === code) return lastGuess.isCorrect ? COLORS.correct : COLORS.wrong;
@@ -252,6 +253,8 @@ function Game({ gameConfig }) {
           </ZoomableGroup>
         </ComposableMap>
 
+        {!geoData && <p className="map-status">Loading the map…</p>}
+
         <ZoomControls onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} />
 
         {gameOver && (
@@ -259,7 +262,7 @@ function Game({ gameConfig }) {
             <div className="game-over-card">
               <p id="game-over-title" className="hud-label">Game over</p>
               <p className="final-points">{points} <small>pts</small></p>
-              <p className="final-detail">{score}/{targetCountries.length} correct · {time}s</p>
+              <p className="final-detail">{score} of {targetCountries.length} correct in {time} seconds</p>
 
               {saveState === "saved" ? (
                 <p className="save-done">Saved as {savedName}</p>

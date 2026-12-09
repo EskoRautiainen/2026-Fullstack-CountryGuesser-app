@@ -7,6 +7,8 @@
   --text: #EEF3F7;
   --muted: #8EA4BA;
   --accent: #F0609C;   /* chart-route magenta: the country to find and the main action */
+  --accent-soft: #F5A6C9; /* a country under the pointer */
+  --glass: rgba(14, 32, 51, 0.82); /* panels floating over the map */
   --good: #3DD68C;
   --bad: #FF7A45;
 
