@@ -4,6 +4,12 @@
 
 import { MAX_GUESSES } from "../game";
 
+// What the player should know after a wrong guess
+function guessesLeftText(guessesLeft) {
+    if (guessesLeft === 0) return "Out of guesses. The answer is shown.";
+    return guessesLeft === 1 ? "1 guess left" : `${guessesLeft} guesses left`;
+}
+
 function Flag({ country, alt, size }) {
     return <img className={`flag flag-${size}`} src={country.flag} alt={alt} />;
 }
@@ -58,13 +64,21 @@ export function GameHud({
 
         {/* key: a new guess remounts the toast, which plays its entrance again */}
         {lastGuess && (
-            <div key={lastGuess.id} className={`guess-toast ${lastGuess.isCorrect ? "good" : "bad"}`} role="status">
-                <span className="guess-mark" aria-hidden="true">{lastGuess.isCorrect ? "✓" : "✗"}</span>
-                {lastGuess.country.flag && <Flag country={lastGuess.country} size="small" alt="" />}
-                <span>
-                    <small>{lastGuess.isCorrect ? "Correct" : "You clicked"}</small>
-                    {lastGuess.country.name}
-                </span>
+            // Same layout and size as the target panel, so the two read as question and answer
+            <div
+                key={lastGuess.id}
+                className={`hud-panel hud-target guess-toast ${lastGuess.isCorrect ? "good" : "bad"}`}
+                role="status"
+            >
+                {lastGuess.country.flag && <Flag country={lastGuess.country} size="large" alt="" />}
+                <div className="target-text">
+                    <span className="hud-label guess-result">
+                        <span aria-hidden="true">{lastGuess.isCorrect ? "✓ " : "✗ "}</span>
+                        {lastGuess.isCorrect ? "Correct" : "Wrong guess"}
+                    </span>
+                    <strong className="target-name">{lastGuess.country.name}</strong>
+                    {!lastGuess.isCorrect && <span className="hud-label">{guessesLeftText(lastGuess.guessesLeft)}</span>}
+                </div>
             </div>
         )}
     </>

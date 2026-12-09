@@ -90,6 +90,22 @@ body,
   border-bottom-color: var(--accent);
 }
 
+/* Phones: a shorter bar leaves more room for the map */
+@media (max-width: 640px) {
+  .navbar {
+    height: 44px;
+    padding: 0 12px;
+  }
+
+  .navbar .brand {
+    font-size: 1.2rem;
+  }
+
+  .nav-links {
+    gap: 14px;
+  }
+}
+
 .page {
   flex: 1;
   min-height: 0;
