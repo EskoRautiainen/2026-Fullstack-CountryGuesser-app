@@ -1,8 +1,8 @@
 # Stage 1: Build the frontend
 #--------------------------------------------------------------------------------------------------------------
 
-# Starts from a Node.js 20 image
-FROM node:20 AS frontend-builder
+# Starts from a Node.js 24 image (the current LTS release)
+FROM node:24 AS frontend-builder
 
 WORKDIR /app
 
@@ -25,7 +25,7 @@ RUN npm run build --workspace=frontend
 
 # Stage 2: Build the backend and serve the frontend
 #--------------------------------------------------------------------------------------------------------------
-FROM node:20
+FROM node:24
 
 WORKDIR /app
 
