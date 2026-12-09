@@ -251,7 +251,6 @@ function Game({ gameConfig }) {
                       style={{
                         default: { fill: fill ?? COLORS.country, outline: "none" },
                         hover: { fill: fill ?? COLORS.hover, outline: "none" },
-                        pressed: { fill: COLORS.wrong, outline: "none" },
                       }}
                     />
                   );
