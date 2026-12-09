@@ -13,9 +13,11 @@ export const SETTINGS = {
     { value: "africa", text: "Africa" },
     { value: "asia", text: "Asia" },
   ] },
-  difficulty: { label: "Difficulty", options: [
-    { value: "easy", text: "Easy", detail: `${ROUNDS.easy} countries` },
-    { value: "hard", text: "Hard", detail: `${ROUNDS.hard} countries` },
+  // Shown as the game's length. The values stay "easy" and "hard": they are stored with every saved score and checked
+  // by the API, so renaming them would need a database migration.
+  difficulty: { label: "Length", options: [
+    { value: "easy", text: "Short", detail: `${ROUNDS.easy} countries` },
+    { value: "hard", text: "Long", detail: `${ROUNDS.hard} countries` },
   ] },
   mode: { label: "Clues", options: [
     { value: "nameflag", text: "Name and flag" },

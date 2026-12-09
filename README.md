@@ -47,14 +47,14 @@ Then open http://localhost:3000.
 
 ## How to play
 
-1. On the home page, choose a **region** (Europe, Africa or Asia), a **difficulty** and a **game mode**, then press **Start**.
+1. On the home page, choose a **region** (Europe, Africa or Asia), a **length** and the **clues**, then press **Start game**.
 2. Click the country you are asked to find. You have three guesses per country. Drag the map with the left or middle mouse button, and zoom with the mouse wheel or the **+** / **−** buttons.
 3. After the last round, enter your name and press **Save score** to put your result on the **Scores** page. An empty name saves as "Anonymous". A game you leave without saving is not recorded.
 
 | Setting | Options |
 |---------|---------|
-| Difficulty | Easy: 10 countries, Hard: 25 countries |
-| Game mode | Name and flag: the country name and flag are shown<br>Flag only: only the flag is shown |
+| Length | Short: 10 countries, Long: 25 countries |
+| Clues | Name and flag: the country name and flag are shown<br>Flag only: only the flag is shown |
 
 ### Map feedback
 
@@ -95,7 +95,7 @@ For example, 1,740 round points in 100 seconds gives 1740 × 5 / 3 = 2,900 point
 
 ### Scoreboard
 
-Pick a region and a difficulty to see their leaderboards, one for each kind of clue, sorted from highest to lowest. Scores from different regions and difficulties are never ranked together: a 25-country game earns far more points than a 10-country one, and Europe is easier for most players than Africa or Asia. Each entry shows the points, player name and time. The page opens on the settings of the last game played.
+Pick a region and a length to see their leaderboards, one for each kind of clue, sorted from highest to lowest. Scores from different regions and lengths are never ranked together: a 25-country game earns far more points than a 10-country one, and Europe is easier for most players than Africa or Asia. Each entry shows the points, player name and time. The page opens on the settings of the last game played.
 
 <img width="660" height="138" alt="image" src="https://github.com/user-attachments/assets/dab8cd04-38dc-4761-a191-8483679fa56e" />
 
@@ -188,7 +188,7 @@ Request body:
 | `time` | Whole number of seconds, 0 or more |
 | `mode` | `nameflag` or `flag` |
 | `region` | `europe`, `africa` or `asia` |
-| `difficulty` | `easy` or `hard` |
+| `difficulty` | `easy` (shown as Short, 10 countries) or `hard` (shown as Long, 25 countries) |
 | `username` | 1–30 characters (surrounding spaces are removed) |
 
 Responses:
