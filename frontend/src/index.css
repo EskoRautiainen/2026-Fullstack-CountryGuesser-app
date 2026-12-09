@@ -195,6 +195,34 @@ body,
 }
 
 /* --------------------------------------------------------------------------------------------------------------------
+        SETTING BUTTONS: a label over a row of choices (setup screen and scores page)
+   -------------------------------------------------------------------------------------------------------------------- */
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.setting > span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.setting small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.setting .MuiToggleButton-root {
+  flex-direction: column;
+  line-height: 1.25;
+  padding: 8px;
+}
+
+/* --------------------------------------------------------------------------------------------------------------------
         HOME: the setup form beside a globe that shows the chosen region
    -------------------------------------------------------------------------------------------------------------------- */
 .home {
@@ -223,30 +251,8 @@ body,
   line-height: 1.5;
 }
 
-.home-setting {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.home-setup .setting {
   margin-bottom: 18px;
-}
-
-.home-setting > span {
-  color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 500;
-}
-
-.home-setting small {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 500;
-  opacity: 0.8;
-}
-
-.home-setting .MuiToggleButton-root {
-  flex-direction: column;
-  line-height: 1.25;
-  padding: 8px;
 }
 
 .home-setup .MuiButton-root {
@@ -307,7 +313,7 @@ body,
     font-size: 1rem;
   }
 
-  .home-setting {
+  .home-setup .setting {
     margin-bottom: 14px;
   }
 }

@@ -1,21 +1,10 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import ToggleButton from "@mui/material/ToggleButton";
-import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Button from "@mui/material/Button";
 import Globe from "./Globe";
+import SettingToggle from "./SettingToggle";
 import { loadGeoData } from "../geoData";
-import { DEFAULT_SETTINGS, MAX_GUESSES, ROUNDS } from "../game";
-
-// One segmented control per setting: [state key, label, options as [value, text, detail]]
-const SETTINGS = [
-  ["region", "Region", [["europe", "Europe"], ["africa", "Africa"], ["asia", "Asia"]]],
-  ["difficulty", "Difficulty", [
-    ["easy", "Easy", `${ROUNDS.easy} countries`],
-    ["hard", "Hard", `${ROUNDS.hard} countries`],
-  ]],
-  ["mode", "Clues", [["nameflag", "Name and flag"], ["flag", "Flag only"]]],
-];
+import { DEFAULT_SETTINGS, MAX_GUESSES, SETTINGS } from "../game";
 
 // --------------------------------------------------------------------------------------------------------------------
 //        GAME SETUP SCREEN
@@ -43,24 +32,9 @@ function Home({ setGameConfig }) {
           and a faster time score more points.
         </p>
 
-        {SETTINGS.map(([key, label, options]) => (
-          <div key={key} className="home-setting">
-            <span id={`${key}-label`}>{label}</span>
-            <ToggleButtonGroup
-              exclusive fullWidth size="small" color="primary"
-              aria-labelledby={`${key}-label`}
-              value={settings[key]}
-              // Clicking the selected option gives null: keep the current choice
-              onChange={(_, value) => value && setSettings(s => ({ ...s, [key]: value }))}
-            >
-              {options.map(([value, text, detail]) => (
-                <ToggleButton key={value} value={value}>
-                  {text}
-                  {detail && <small>{detail}</small>}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </div>
+        {Object.keys(SETTINGS).map(setting => (
+          <SettingToggle key={setting} setting={setting} value={settings[setting]}
+            onChange={value => setSettings(s => ({ ...s, [setting]: value }))} />
         ))}
 
         <Button type="submit" variant="contained" size="large" fullWidth autoFocus>
