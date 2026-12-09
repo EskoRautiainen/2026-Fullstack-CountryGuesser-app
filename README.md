@@ -61,7 +61,7 @@ Then open http://localhost:3000.
 | Colour | Meaning |
 |--------|---------|
 | Green | Correct guess |
-| Red | Wrong guess |
+| Red | Wrong guess. The country you clicked is named in the header, even outside the chosen region |
 | Blue | The correct country, shown for 2.5 seconds after three wrong guesses |
 | Yellow | Country under the mouse pointer |
 
@@ -149,7 +149,7 @@ When the backend starts, it:
 3. Creates the `europe`, `africa` and `asia` tables and refills them with the country names and flag codes from `countriesSQLite.js`.
 4. Registers the API routes and listens on `PORT` (default 3000).
 
-Country names must match the `name` property of the features in `frontend/public/GeoJSON.json`; otherwise the country cannot be guessed.
+Each country's flag code must match the `ISO3166-1-Alpha-2` property of its shapes in `frontend/public/GeoJSON.json` (in lower case); otherwise the country cannot be guessed. The name is only displayed, so it can be written freely.
 
 ### API
 

@@ -42,6 +42,19 @@ function loadGeoData() {
   return geoDataPromise;
 }
 
+const flagUrl = (code) => `/flags/${code}.png`;
+
+// The country of a map shape, matched by its ISO 3166-1 alpha-2 code, so a click anywhere in the world can be named.
+// Countries of the region keep the name the API gives them. Shapes that belong to no country (code "-99", such as
+// Bir Tawil) are told apart by name and have no flag.
+function countryOf(geo, regionCountries) {
+  const { name, "ISO3166-1-Alpha-2": isoCode } = geo.properties;
+  if (isoCode === "-99") return { code: name, name, flag: null };
+
+  const code = isoCode.toLowerCase(); // Lower case like the API codes and the flag file names
+  return regionCountries.find(c => c.code === code) ?? { code, name, flag: flagUrl(code) };
+}
+
 // --------------------------------------------------------------------------------------------------------------------
 //        GAME STATE
 // --------------------------------------------------------------------------------------------------------------------
@@ -55,9 +68,8 @@ function Game({ gameConfig }) {
   const [points, setPoints] = useState(0);                                      // round points, final score at the end
   const [time, setTime] = useState(0);                                          // seconds played
   const [gameOver, setGameOver] = useState(false);
-  const [clickedCountry, setClickedCountry] = useState(null);                   // country object of the last click
-  const [lastGuess, setLastGuess] = useState(null);                             // { name, isCorrect }
-  const [revealAnswer, setRevealAnswer] = useState(null);                       // country shown after the last wrong guess
+  const [lastGuess, setLastGuess] = useState(null);                             // { country, isCorrect }
+  const [revealAnswer, setRevealAnswer] = useState(null);                       // code of the country shown after the last wrong guess
   const [position, setPosition] = useState({ coordinates: [30, 30], zoom: 3 }); // map centre and zoom
   const [playerName, setPlayerName] = useState("");                             // name typed on the game-over card
   const [saveState, setSaveState] = useState("idle");                           // idle | saving | saved | error
@@ -85,7 +97,7 @@ function Game({ gameConfig }) {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const countries = (await res.json()).map(country => ({
           ...country,
-          flag: `/flags/${country.code}.png`,
+          flag: flagUrl(country.code),
         }));
         if (ignore) return;
 
@@ -139,16 +151,15 @@ function Game({ gameConfig }) {
     setGameOver(true);
   }
 
-  const handleClickCountry = (name) => {
+  const handleClickCountry = (country) => {
     // Ignore clicks after the game ends, before the targets load, and while the answer is revealed (0 guesses left)
     if (gameOver || !currentTarget || attempt === 0) return;
 
     const guessesLeft = attempt - 1;
-    const isCorrect = name === currentTarget.name;
+    const isCorrect = country.code === currentTarget.code;
 
     setAttempt(guessesLeft);
-    setClickedCountry(allCountries.find(c => c.name === name)); // undefined for countries outside the region
-    setLastGuess({ name, isCorrect });
+    setLastGuess({ country, isCorrect });
     playSound(isCorrect);
 
     if (isCorrect) {
@@ -156,7 +167,7 @@ function Game({ gameConfig }) {
       nextRound(points + roundPoints(attempt));
     } else if (guessesLeft === 0) {
       // Out of guesses: show the correct country, then move on with no points
-      setRevealAnswer(currentTarget.name);
+      setRevealAnswer(currentTarget.code);
       revealTimer.current = setTimeout(() => {
         setRevealAnswer(null);
         nextRound(points);
@@ -199,9 +210,9 @@ function Game({ gameConfig }) {
 //        RENDER
 // --------------------------------------------------------------------------------------------------------------------
   // Fill colour of a country: the revealed answer is blue, the last guess green or red
-  function fillFor(name) {
-    if (revealAnswer === name) return COLORS.reveal;
-    if (lastGuess?.name === name) return lastGuess.isCorrect ? COLORS.correct : COLORS.wrong;
+  function fillFor(code) {
+    if (revealAnswer === code) return COLORS.reveal;
+    if (lastGuess?.country.code === code) return lastGuess.isCorrect ? COLORS.correct : COLORS.wrong;
     return null;
   }
 
@@ -214,7 +225,6 @@ function Game({ gameConfig }) {
         targetCountries={targetCountries}
         currentIndex={currentIndex}
         currentTarget={currentTarget}
-        clickedCountry={clickedCountry}
         lastGuess={lastGuess}
         attempt={attempt}
         mode={gameConfig.mode}
@@ -236,13 +246,13 @@ function Game({ gameConfig }) {
             <Geographies geography={geoData}>
               {({ geographies }) =>
                 geographies.map((geo) => {
-                  const name = geo.properties.name;
-                  const fill = fillFor(name);
+                  const country = countryOf(geo, allCountries);
+                  const fill = fillFor(country.code);
                   return (
                     <Geography
                       key={geo.rsmKey}
                       geography={geo}
-                      onClick={() => handleClickCountry(name)}
+                      onClick={() => handleClickCountry(country)}
                       style={{
                         default: { fill: fill ?? COLORS.country, outline: "none" },
                         hover: { fill: fill ?? COLORS.hover, outline: "none" },

@@ -4,19 +4,21 @@
 
 import { MAX_GUESSES } from "../game";
 
-// The flag, plus the name in "Name + flag" mode.
+// The flag, plus the name in "Name + flag" mode. Areas without a flag (such as Bir Tawil) always show their name.
 // hideName: in flag-only mode the alt text must not reveal the answer.
 function CountryLabel({ country, mode, hideName }) {
     return (
         <>
-            <img
-                className="flag"
-                src={country.flag}
-                alt={hideName && mode === "flag" ? "Flag of the country to find" : `${country.name} flag`}
-                width={54}
-                height={36}
-            />
-            {mode === "nameflag" && <span>{country.name}</span>}
+            {country.flag && (
+                <img
+                    className="flag"
+                    src={country.flag}
+                    alt={hideName && mode === "flag" ? "Flag of the country to find" : `${country.name} flag`}
+                    width={54}
+                    height={36}
+                />
+            )}
+            {(mode === "nameflag" || !country.flag) && <span>{country.name}</span>}
         </>
     );
 }
@@ -29,7 +31,6 @@ export function GameHud({
     targetCountries,
     currentIndex,
     currentTarget,
-    clickedCountry,
     lastGuess,
     attempt,
     mode,
@@ -51,10 +52,10 @@ export function GameHud({
         </div>
 
         <div className="hud-guess">
-            {clickedCountry && lastGuess && (
+            {lastGuess && (
                 <span className={`last-guess ${lastGuess.isCorrect ? "good" : "bad"}`} title="You clicked">
                     {lastGuess.isCorrect ? "✓" : "✗"}
-                    <CountryLabel country={clickedCountry} mode={mode} />
+                    <CountryLabel country={lastGuess.country} mode={mode} />
                 </span>
             )}
             <span className="guesses" role="img" aria-label={`${attempt} of ${MAX_GUESSES} guesses left`}>
